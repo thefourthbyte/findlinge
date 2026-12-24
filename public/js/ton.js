@@ -1,0 +1,150 @@
+// Filmmusik, die sich selbst weiterkomponiert, gespielt von echten Instrumenten (Aufnahmen: klang.js, ordner ton/)
+import {KLANG} from './klang.js';import {rnd,pick,chance} from './kern.js';
+const MOLL=[0,2,3,5,7,8,10],DOR=[0,2,3,5,7,9,10],PHR=[0,1,3,5,7,8,10],MIX=[0,2,4,5,7,9,10];
+const MOTIV=[[0,2],[2,1],[1,1],[4,3],[3,1],[2,4]];
+const GANG={0:[5,3,2,6],5:[2,3,6],2:[6,5,3],3:[0,4,5],6:[0,2,3],4:[0,5]};
+// Fünf Klangwelten. f=Flächen, m=Melodie, t=Tupfer, b=Bass, r=Rhythmus
+export const STILE=[
+ {id:'nord',n:'Nordische Kammer',k:'Solocello, altes Klavier, wenig Töne, viel Raum',f:['bratschen','cello'],m:['cello','klavier'],t:['klavier','glas'],b:['bass'],r:'leise',dichte:.6,hall:1.1,tempo:.9},
+ {id:'orch',n:'Dunkles Orchester',k:'Volle Streicher, Hörner, Pauken. Große Fantasy',f:['geigen','bratschen','cello'],m:['horn','geigen','cello'],t:['harfe','klarinette'],b:['bass','cello'],r:'pauken',dichte:1,hall:1,tempo:1},
+ {id:'sage',n:'Sorbische Sage',k:'Geige, Psalter, Hackbrett, Blockflöte, Handtrommel',f:['bratschen','orgel'],m:['violine','blockfloete','psalter'],t:['hackbrett','harfe'],b:['bass'],r:'hand',dichte:.95,hall:.7,tempo:1.08},
+ {id:'puls',n:'Pulsierender Thriller',k:'Kurz gestrichene Celli, Zupfer, treibend und kühl',f:['tremolo','bratschen'],m:['klarinette','violine'],t:['klavier','pizz'],b:['bass'],r:'puls',dichte:1,hall:.6,tempo:1.12},
+ {id:'orte',n:'Je nach Ort gemischt',k:'Wald nordisch, Spreewald sagenhaft, Werk pulsierend, Höhepunkte orchestral',mix:1}];
+const ST={ // g Grundton, t Tempo, s Skala, stil im gemischten Modus, bes = feste Besetzung des Gebäudes
+ titel:{g:38,t:56,s:MOLL,stil:'nord'},ort:{g:40,t:60,s:DOR,stil:'nord'},heim:{g:45,t:58,s:DOR,stil:'nord',bes:{m:['klavier'],t:['klavier'],f:['bratschen'],r:0},d:.6},
+ gasthof:{g:43,t:84,s:MIX,stil:'sage',bes:{m:['mundharmonika','violine'],t:['hackbrett','pizz'],f:['orgel'],b:['pizz'],r:'hand'},d:1,hall:.35},
+ rathaus:{g:41,t:66,s:MOLL,stil:'nord',bes:{m:['klarinette'],t:['pizz'],f:['orgel'],b:['pizz'],r:0},d:.8,hall:.8},
+ klinik:{g:42,t:50,s:MOLL,stil:'nord',bes:{m:['glas','klavier'],t:['glas'],f:['tremolo'],b:['bass'],r:0},d:.45,hall:1.2},
+ laden:{g:48,t:88,s:MIX,stil:'sage',bes:{m:['klarinette','blockfloete'],t:['pizz','harfe'],f:['bratschen'],b:['pizz'],r:0},d:.9,hall:.3},
+ bar:{g:41,t:62,s:DOR,stil:'nord',bes:{m:['klarinette','klavier'],t:['klavier'],f:['cello'],b:['pizz'],r:0},d:.9,hall:.4},
+ kirche:{g:38,t:44,s:DOR,stil:'nord',bes:{m:['orgel'],t:['glas'],f:['orgel'],b:['orgel'],r:0},d:.8,hall:1.6},
+ nahe:{g:41,t:56,s:DOR,stil:'nord',bes:{m:['klavier','violine'],t:['harfe'],f:['bratschen'],b:['bass'],r:0},d:.7},
+ stadt:{g:38,t:72,s:MOLL,stil:'puls',d:.8},wald:{g:36,t:54,s:DOR,stil:'nord'},grube:{g:34,t:48,s:PHR,stil:'nord',d:.7},ernst:{g:38,t:52,s:MOLL,stil:'nord'},
+ werk:{g:36,t:86,s:PHR,stil:'puls'},spree:{g:38,t:70,s:DOR,stil:'sage'},tiefe:{g:33,t:46,s:PHR,stil:'orch',d:.6},
+ // Jeder Ort mit eigener Klangwelt. A und B sind zwei Farben desselben Ortes, die sich in langen Bögen ablösen und überlagern
+ kaltenbruck:{g:40,t:60,s:DOR,stil:'nord',A:{m:['cello','klavier'],t:['klavier'],f:['bratschen']},B:{m:['violine','psalter'],t:['harfe','hackbrett'],f:['orgel'],r:'hand'}},
+ landstrasse:{g:43,t:66,s:DOR,stil:'nord',d:.75,A:{m:['mundharmonika','klarinette'],t:['pizz'],f:['bratschen'],b:['pizz']},B:{m:['klavier'],t:['glas'],f:['tremolo'],r:'puls'}},
+ goernitz:{g:38,t:72,s:MOLL,stil:'nord',d:.85,A:{m:['klarinette','klavier'],t:['pizz','klavier'],f:['cello'],b:['pizz']},B:{m:['violine','klarinette'],t:['harfe'],f:['geigen','bratschen'],b:['bass'],r:'puls'}},
+ sued:{g:36,t:80,s:PHR,stil:'puls',d:.8,A:{m:['klarinette'],t:['pizz'],f:['tremolo']},B:{m:['klavier'],t:['glas'],f:['bratschen'],r:0}},
+ bruecke:{g:35,t:58,s:PHR,stil:'orch',d:.7,A:{m:['horn'],t:['glas'],f:['tremolo','bratschen'],b:['bass'],r:'pauken'},B:{m:['cello'],t:['klavier'],f:['tremolo'],r:'puls'}},
+ kraftwerk:{g:36,t:84,s:PHR,stil:'puls',A:{m:['klarinette'],t:['klavier'],f:['tremolo']},B:{m:['horn','cello'],t:['glas'],f:['geigen','bratschen'],r:'pauken'}},
+ uebung:{g:38,t:92,s:MOLL,stil:'puls',d:.8,A:{m:['horn'],t:['pizz'],f:['cello'],r:'puls'},B:{m:['floete'],t:['harfe'],f:['tremolo'],r:'pauken'}},
+ dresden:{g:40,t:64,s:MOLL,stil:'orch',A:{m:['geigen','horn'],t:['harfe'],f:['geigen','bratschen','cello'],r:'pauken'},B:{m:['klavier'],t:['klarinette'],f:['cello'],r:0}},
+ heide:{g:36,t:54,s:DOR,stil:'nord',A:{m:['cello','floete'],t:['glas','klavier'],f:['bratschen','cello']},B:{m:['floete','blockfloete'],t:['harfe'],f:['orgel'],r:'hand'}},
+ hochwald:{g:38,t:70,s:DOR,stil:'sage',A:{m:['violine','psalter'],t:['hackbrett','harfe'],f:['orgel','bratschen']},B:{m:['blockfloete','cello'],t:['glas','harfe'],f:['cello'],r:'leise'}},
+ insel:{g:43,t:76,s:DOR,stil:'sage',A:{m:['mundharmonika','violine'],t:['hackbrett','pizz'],f:['orgel'],b:['pizz'],r:'hand'},B:{m:['cello'],t:['harfe'],f:['bratschen'],r:0}},
+ restloch:{g:34,t:48,s:PHR,stil:'nord',d:.75,A:{m:['cello','horn'],t:['glas'],f:['tremolo']},B:{m:['psalter','floete'],t:['klavier'],f:['bratschen','cello'],r:'pauken'}},
+ altlieske:{g:41,t:50,s:MOLL,stil:'nord',d:.6,A:{m:['klavier'],t:['klavier'],f:['bratschen'],r:0},B:{m:['violine','orgel'],t:['glas'],f:['orgel'],r:0},hall:1.3},
+ sohle3:{g:33,t:46,s:PHR,stil:'orch',d:.7,A:{m:['horn','cello'],t:['glas'],f:['cello','tremolo'],r:'pauken'},B:{m:['orgel','psalter'],t:['harfe'],f:['orgel','bratschen'],r:'leise'},hall:1.5},
+ amt:{g:41,t:70,s:MOLL,stil:'nord',d:.75,A:{m:['klarinette'],t:['pizz'],f:['orgel'],b:['pizz'],r:0},B:{m:['klavier'],t:['klavier'],f:['cello'],r:0},hall:.6},
+ landtag:{g:38,t:58,s:MOLL,stil:'orch',d:.75,A:{m:['horn','geigen'],t:['klavier'],f:['bratschen','cello'],r:'pauken'},B:{m:['cello'],t:['glas'],f:['tremolo'],r:'puls'}},
+ kampf:{g:38,t:116,s:MOLL,stil:'puls',k:1},mensch:{g:36,t:108,s:PHR,stil:'puls',k:1},boss:{g:33,t:96,s:PHR,stil:'orch',k:1}};
+// ---------- Leitmotive: [Stufe, Schläge], je zwei Hälften zu acht Schlägen, h = Harmonie je Takt ----------
+const LEIT={
+ findling:{a:[[0,1.5],[2,.5],[4,2],[3,1],[2,1],[1,2]],b:[[0,1.5],[2,.5],[6,2],[4,1],[3,.5],[2,.5],[0,2]],h:[0,5,3,4]},
+ falk:{a:[[4,2],[1,1],[2,1],[0,3],[-1,1]],b:[[4,2],[3,1],[1,1],[-3,4]],h:[0,3,5,4]},
+ juna:{a:[[2,.5],[4,.5],[7,1],[6,.5],[4,.5],[5,1],[4,2],[2,2]],b:[[2,.5],[4,.5],[7,1],[8,1],[6,1],[7,4]],h:[0,2,5,4]},
+ amt:{a:[[0,1],[1,1],[0,1],[-1,1],[0,2],[4,2]],b:[[3,1],[4,1],[3,1],[1,1],[0,4]],h:[0,0,5,4]},
+ neuwerk:{a:[[0,.5],[0,.5],[1,1],[0,2],[0,.5],[0,.5],[5,1],[4,2]],b:[[3,1],[1,1],[2,2],[1,4]],h:[0,1,0,5]},
+ sage:{a:[[4,.75],[5,.25],[4,1],[2,1],[0,1],[1,.75],[2,.25],[1,1],[-1,2]],b:[[4,.75],[5,.25],[7,1],[6,1],[4,1],[2,1],[1,1],[0,2]],h:[0,3,6,0]},
+ mira:{a:[[0,1],[4,2],[3,1],[2,1.5],[1,.5],[2,2]],b:[[0,1],[5,2],[4,1],[2,1],[1,1],[0,2]],h:[0,5,2,4]},
+ tessa:{a:[[7,3],[6,1],[4,3],[3,1]],b:[[2,3],[1,1],[0,4]],h:[0,5,1,4]}};
+const LORT={titel:'findling',kaltenbruck:'findling',heim:'mira',praxis:'mira',nahe:'mira',gasthof:'sage',hochwald:'sage',insel:'sage',goernitz:'amt',amt:'amt',rathaus:'amt',landtag:'amt',dresden:'amt',kraftwerk:'neuwerk',werk:'neuwerk',sohle3:'tessa',restloch:'findling',altlieske:'juna',sued:'juna',heide:'falk',uebung:'tessa',bruecke:'tessa',landstrasse:'falk',boss:'findling',mensch:'falk',kampf:'findling'};
+const LPERS={falk:'falk',juna:'juna',robin:'juna',mira:'mira',voss:'amt',krahl:'amt',reiss:'neuwerk',forscher:'neuwerk',thaden:'neuwerk',edda:'sage',toni:'sage',noack:'sage',poeschel:'sage',fischer:'sage',lorenz:'sage',demir:'tessa',gabi:'sage'};
+// ---------- Szenen: legen sich für eine Weile über die Musik des Ortes ----------
+// i Anfangsspannung, z Zielspannung, dauer in Sekunden, fx erster Akzent
+const SZ={
+ fund:{i:.35,z:.7,dauer:34,t:66,s:PHR,m:['klarinette','cello'],tu:['pizz','klavier'],f:['tremolo','bratschen'],b:['bass'],r:'ticken',ein:'frage'},
+ entscheidung:{i:.3,z:.8,dauer:90,t:58,s:PHR,m:[],tu:['glas'],f:['tremolo','cello'],b:['bass'],r:'herz',ein:'zug'},
+ trauer:{i:.25,z:.55,dauer:70,t:46,s:MOLL,m:['cello','klavier'],tu:['klavier'],f:['bratschen','orgel'],b:['cello'],r:0,ein:'glocke',hall:1.5},
+ nähe:{i:.3,z:.6,dauer:48,t:60,s:DOR,m:['violine','klavier'],tu:['harfe','klavier'],f:['geigen','bratschen'],b:['cello'],r:0},
+ gefahr:{i:.55,z:.95,dauer:26,t:92,s:PHR,m:[],tu:['pizz'],f:['tremolo'],b:['bass'],r:'jagd',ein:'zug'},
+ krieg:{i:.5,z:.9,dauer:46,t:70,s:PHR,m:['horn'],tu:['glas'],f:['tremolo','cello','bratschen'],b:['bass'],r:'marsch',ein:'schlag'},
+ ankunft:{i:.5,z:.85,dauer:30,t:0,m:0,tu:0,f:['geigen','bratschen','cello'],b:['bass'],r:'pauken',ein:'becken'},
+ sieg:{i:.6,z:.2,dauer:16,t:72,s:DOR,m:['horn','cello'],tu:['harfe'],f:['bratschen','geigen'],b:['bass'],r:0},
+ niederlage:{i:.3,z:.1,dauer:26,t:44,s:MOLL,m:['cello'],tu:['klavier'],f:['orgel'],b:['cello'],r:0,ein:'glocke',hall:1.5}};
+const WORT=[['krieg',/\b(Krieg|Mobilmachung|Raketen?|Front|einberufen|Kriegsrecht|Sirenen?)\b/],['trauer',/(atmet nicht mehr|ist tot\b|ist gestorben|begraben|Beerdigung|zudeckst|starb\b)/],['fund',/(Transponder|Einstich|Kanüle|Protokoll fehlt|gefälscht|Beweis|Seriennummer|NW-K)/]];
+export const TON={an:true,laut:1.3,jetzt:null,stil:4,buf:{},
+ wach(){if(!this.c){try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const A=window.AudioContext||window.webkitAudioContext,c=this.c=new A();this.m=c.createGain();this.m.gain.value=0;const k=c.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=4;this.m.connect(k).connect(c.destination);
+   const n=c.sampleRate*3.6|0,b=c.createBuffer(2,n,c.sampleRate);for(let q=0;q<2;q++){const d=b.getChannelData(q);let l=0;for(let i=0;i<n;i++){const x=i/n;l=l*(.35+x*.45)+(Math.random()*2-1)*(.65-x*.45);d[i]=l*Math.pow(1-x,2.8)}}
+   this.h=c.createConvolver();this.h.buffer=b;this.hg=c.createGain();this.hg.gain.value=.8;this.h.connect(this.hg).connect(this.m);this.d=c.createGain();this.d.gain.value=.9;this.d.connect(this.m);this.mus=c.createGain();this.mus.connect(this.d);this.musH=c.createGain();this.musH.connect(this.h);this.neuBus(0);this.fxg=c.createGain();this.fxg.gain.value=.5;this.fxg.connect(this.m);
+   const r=this.rb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),e=r.getChannelData(0);for(let i=0;i<e.length;i++)e[i]=Math.random()*2-1;this.m.gain.linearRampToValueAtTime(this.an?this.laut:0,c.currentTime+2);this.hole('schlag');if(this.jetzt)this.besetze()}catch(e){this.c=null}}
+  if(this.c&&this.c.state!='running')this.c.resume().catch(()=>{})},
+ // Jede Szene spielt auf eigener Spur, damit sie sauber überblendet
+ neuBus(weg=2.5){const c=this.c;if(!c)return;const a=this.bus;if(a){a.gain.cancelScheduledValues(c.currentTime);a.gain.setTargetAtTime(.0001,c.currentTime,weg/3);setTimeout(()=>{try{a.disconnect()}catch(e){}},(weg*2+4)*1000)}const b=this.bus=c.createGain();b.gain.value=1;b.connect(this.mus);b.connect(this.musH)},
+ duck(v,z=.35){if(this.mus&&this.c)for(const g of[this.mus,this.musH])g.gain.setTargetAtTime(v,this.c.currentTime,z)},
+ stumm(v){this.an=!v;if(this.c)this.m.gain.setTargetAtTime(v?0:this.laut,this.c.currentTime,.2)},
+ // Aufnahmen erst laden, wenn eine Stimmung sie braucht
+ async hole(n){if(this.buf[n]||!this.c)return;this.buf[n]=1;try{const r=await fetch(new URL('../ton/'+n+'.mp3',import.meta.url));if(!r.ok)throw r.status;this.buf[n]=await new Promise(async(ok,no)=>this.c.decodeAudioData(await r.arrayBuffer(),ok,no))}catch(e){this.buf[n]=null;this.fehlt=(this.fehlt||0)+1}},
+ bereit(n){return this.buf[n]&&this.buf[n]!==1},
+ f:n=>440*2**((n-69)/12),
+ // Ein Ton: nächste Aufnahme, leicht gestimmt, weicher Ansatz, langes Halten über Nachschlag der Aufnahme
+ note(ins,n,t,d,v,o={}){if(!this.bereit(ins)){this.hole(ins);return}const K=KLANG[ins];while(n<K[0][0]-5)n+=12;while(n>K.at(-1)[0]+6)n-=12;let k=K[0];for(const q of K)if(Math.abs(q[0]-n)<Math.abs(k[0]-n))k=q;const rate=2**((n-k[0])/12)*(1+(Math.random()-.5)*.0025),L=k[2]/rate,c=this.c;
+  const kurz=['klavier','pizz','spic','harfe','hackbrett','glas'].includes(ins),g=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=o.hell||9000;const pan=c.createStereoPanner?c.createStereoPanner():null;if(pan)pan.pan.value={geigen:-.4,violine:-.25,bratschen:.15,cello:.35,bass:.45,horn:-.3,klavier:-.1,harfe:.4,hackbrett:.3,floete:-.15,blockfloete:-.2,psalter:.25,klarinette:.2,spic:.3,pizz:.3,tremolo:-.35}[ins]||0;
+  lp.connect(g);(pan?(g.connect(pan),pan):g).connect(o.dir?this.d:this.bus||this.d);if(o.dir)(pan||g).connect(this.h);
+  const spiel=(ab,off,dauer,ein,aus)=>{const s=c.createBufferSource(),e=c.createGain();s.buffer=this.buf[ins];s.playbackRate.value=rate;e.gain.setValueAtTime(.0001,ab);e.gain.linearRampToValueAtTime(1,ab+ein);e.gain.setValueAtTime(1,Math.max(ab+ein,ab+dauer-aus));e.gain.linearRampToValueAtTime(.0001,ab+dauer);s.connect(e).connect(lp);s.start(ab,k[1]+off,dauer*rate+.05);s.stop(ab+dauer+.05)};
+  const A=o.ein??(kurz?.004:.25);if(kurz){g.gain.value=v;spiel(t,0,Math.min(L,d+(ins=='klavier'?2.5:1.2)),A,Math.min(.6,L*.4));return}
+  const R=o.aus??.9,ges=d+R;g.gain.setValueAtTime(v*(o.an??.6),t);g.gain.linearRampToValueAtTime(v,t+Math.min(d*.5,2));g.gain.setValueAtTime(v,Math.max(t+Math.min(d*.5,2),t+d-R*.2));g.gain.exponentialRampToValueAtTime(.0008,t+ges);
+  let x=0,off=0,i=0;const st=Math.max(1.2,L-1.6);while(x<ges&&i<9){const rest=ges-x,dd=Math.min(L-off/rate,rest+.05);if(dd<.1)break;spiel(t+x,off,dd,i?.8:A,Math.min(.8,dd*.4));x+=dd-.8;off=Math.min(1.1*rate,k[2]*.3);i++;if(rest<=dd)break}},
+ schlag(i,t,v,rate=1,mus){if(!this.bereit('schlag'))return;const k=KLANG.schlag[i],c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=this.buf.schlag;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);if(mus&&this.bus)g.connect(this.bus);else{g.connect(this.d);g.connect(this.h)}s.start(t,k[1],k[2])},
+ // ph Tageszeit, druck Kriegsgefahr 0–1: beides färbt die Musik des Ortes
+ um:{ph:1,druck:0},farbe:0,
+ besetze(){const s=ST[this.jetzt];if(!s)return;const w=STILE.find(x=>x.id==s.stil),F=this.farbe?s.B:s.A;this.B={...w,...(s.bes||{}),...(F||{})};const Z=this.sz&&SZ[this.sz];if(this.farbe==2)this.B={...this.B,m:[...s.A.m,...s.B.m],t:[...s.A.t,...s.B.t],f:[...new Set([...s.A.f,...s.B.f])].slice(0,3)};if(!s.k&&this.um.ph==3&&s.A)this.B={...this.B,dichte:(this.B.dichte||1)*.8,tempo:.93,t:[...this.B.t,'glas']};if(!s.k&&this.um.druck>.6&&['kaltenbruck','goernitz','sued','landstrasse','bruecke'].includes(this.jetzt))this.B={...this.B,r:'puls',f:[...(this.B.f||[]).slice(0,2),'tremolo']};if(Z)this.B={...this.B,...(Z.m?{m:Z.m}:{}),...(Z.tu?{t:Z.tu}:{}),f:Z.f,b:Z.b,r:Z.r,tempo:1,dichte:1};if(this.B.r=='jagd'||this.B.r=='marsch')this.hole('spic');if(!s.k)this.hole('horn');if(s.k){this.B.spic=1;this.hole('spic');this.hole('horn')}if(this.B.r=='puls')this.hole('spic');for(const k of['f','m','t','b'])(this.B[k]||[]).forEach(n=>this.hole(n));if(this.hg)this.hg.gain.setTargetAtTime(.8*(Z?.hall??s.hall??w.hall),this.c.currentTime,1)},
+ gibt:n=>!!ST[n],
+ spiel(n,neu){if(this.jetzt==n&&!neu||!ST[n])return;this.jetzt=n;this.sz=null;this.kl=0;this.sg=.15;this.schritt=ST[n].k?0:1;this.halb=0;this.spann=0;this.lm=null;if(this.c)this.neuBus(ST[n].k?.5:3);this.grad=0;this.teil=null;this.rest=0;this.n=0;this.farbe=0;this.bogen=16;if(this.c){this.besetze();if(this.nx)this.nx=Math.max(this.c.currentTime+(ST[n].k?.05:.4),this.nx-5)}},
+ st(z,o=0){const s=ST[this.jetzt],k=s.s,n=k.length;return s.g+k[((z%n)+n)%n]+12*Math.floor(z/n)+o},
+ tick(){this.spann=(this.spann||0)*.94;const c=this.c;if(!c||!this.an||c.state!='running'||!this.jetzt||document.hidden)return;if(!this.nx||this.nx<c.currentTime-1)this.nx=c.currentTime+.2;while(this.nx<c.currentTime+.9)this.takt(this.nx)},
+ // ---------- Regie: Szene setzen, Spannung führen, Leitmotiv ansagen ----------
+ szene(n,mehr={}){const Z=SZ[n];if(!Z||this.jetzt&&ST[this.jetzt]?.k&&!mehr.auchKampf)return;if(this.sz==n){this.szEnde=(this.c?.currentTime||0)+Z.dauer;return}const rang={ankunft:0,nähe:1,fund:2,gefahr:2,entscheidung:2,krieg:3,trauer:4,niederlage:4,sieg:3};if(this.sz&&(rang[this.sz]||0)>(rang[n]||0)&&this.c&&this.c.currentTime<this.szEnde-8)return;
+  this.sz=n;this.szEnde=(this.c?.currentTime||0)+(mehr.dauer||Z.dauer);this.szAb=this.c?.currentTime||0;this.sg=Z.i;this.rest=0;this.teil=null;this.schritt=0;this.grad=0;if(!this.c)return;this.neuBus(n=='ankunft'?4:1.6);this.besetze();const t=this.c.currentTime+.08;this.nx=t+(Z.ein=='zug'?.2:1.1);this.akzent(Z.ein,t)},
+ szeneAus(n){if(!this.sz||n&&this.sz!=n)return;this.sz=null;this.rest=0;this.teil=null;this.schritt=0;if(!this.c)return;this.neuBus(4);this.besetze();this.nx=Math.max(this.nx||0,this.c.currentTime+1.4)},
+ akzent(a,t){const g=ST[this.jetzt]?.g||38;({frage:()=>{this.note('klavier',g+36,t,2,.4);this.note('klavier',g+37,t+.55,3,.34);this.note('tremolo',g+24,t,3,.2,{ein:1.4})},zug:()=>{this.note('tremolo',g+12,t,3.4,.42,{ein:2.4,an:.1});this.schlag(6,t+2.2,.3,1,1)},glocke:()=>{this.note('glas',g+24,t,4,.4);this.note('klavier',g,t,5,.5)},schlag:()=>{this.schlag(0,t,.8,.8,1);this.schlag(4,t,.5,.7,1);this.note('horn',g+12,t+.1,4,.4)},becken:()=>{this.schlag(11,t+.4,.22,.8,1);this.note('geigen',g+24,t,4,.26,{ein:2.4,an:.1})}})[a]?.()},
+ // Text und Sprechende steuern mit: Wortlaut löst Szenen aus, Personen bringen ihr Motiv mit
+ wort(x,wer){if(!this.jetzt||ST[this.jetzt]?.k)return;for(const[n,re]of WORT)if(re.test(x)&&this.sz!=n&&(this.wz?.[n]||0)<Date.now()){(this.wz=this.wz||{})[n]=Date.now()+90000;return this.szene(n)}},
+ person(p){const l=LPERS[p];if(!l||this.lp==p)return;this.lp=p;if((this.lz||0)>Date.now())return;this.lz=Date.now()+45000;this.lm=l;this.rest=0;this.teil=null;this.schritt=3},
+ takt(t){const s0=ST[this.jetzt],Z=this.sz&&SZ[this.sz];if(Z&&t>this.szEnde){this.szeneAus();return}const s=Z?{...s0,t:Z.t||s0.t,s:Z.s||s0.s,d:1}:s0,B=this.B||(this.besetze(),this.B),D=(B.dichte||1)*(s.d||1),N=(i,n,a,d,v,o)=>i&&this.note(i,n,a,d,v,o),F=B.f||[],bs=pick(B.b||['bass']);
+  const L0=LEIT[this.lm||LORT[this.jetzt]||'findling'];
+  // Spannung: 0 fast nichts, 1 volles Orchester. Szenen laufen auf ihr Ziel zu, Orte atmen in langen Bögen
+  if(Z){const q=Math.min(1,(t-this.szAb)/(this.szEnde-this.szAb)*1.5);this.sg+=((Z.i+(Z.z-Z.i)*q)-this.sg)*.3}
+  const st=this.schritt=(this.schritt||0);
+  if(!s.k){
+   // Dramaturgie eines Ortes: 18 Takte vom Atmen über Motiv und Höhepunkt zurück in die Stille
+   const PLAN=[['stille',.08],['fläche',.15],['fläche',.2],['tupfer',.25],['tupfer',.3],['thema1',.38],['thema2',.42],['fläche',.36],['thema1',.55],['thema2',.62],['steigern',.74],['steigern',.86],['höhe1',1],['höhe2',.92],['nachklang',.5],['fläche',.28],['nachklang',.16],['stille',.05]];
+   const ZP={entscheidung:['steigern','liegen','steigern','liegen'],gefahr:['steigern','steigern'],trauer:['nachklang','thema1','thema2','fläche','thema1','thema2','nachklang'],krieg:['liegen','thema1','thema2','steigern'],fund:['tupfer','thema1','thema2','steigern'],nähe:['tupfer','thema1','thema2','höhe1','höhe2','nachklang'],ankunft:['höhe1','höhe2','nachklang','fläche'],sieg:['höhe1','höhe2','nachklang'],niederlage:['nachklang','thema1','thema2','nachklang']};
+   let T,I;if(Z){const P=ZP[this.sz];T=P[st%P.length];I=this.sg}else{const P=PLAN[st%PLAN.length];T=P[0];I=P[1]*(.7+.3*D);if(st%PLAN.length==0&&s0.A){this.farbe=(this.farbe+1+rnd(2))%3;this.besetze();if(st)this.lm=null}I=Math.min(1,I+this.spann*.35);if(this.spann>.5&&T=='stille')T='liegen'}
+   this.teil=T;const rit=T=='nachklang'?1.12:T=='steigern'?.96:1,b=60/(s.t*(B.tempo||1))*rit,L=b*4,h=st%4,g=(T=='liegen')?0:L0.h[h%L0.h.length],P=(z,o)=>this.stz(s,z,o),th=T.endsWith('1')?L0.a:L0.b;
+   // Bass und Flächen: Lautstärke, Helligkeit und Lage folgen der Spannung
+   if(T!='stille'&&(T!='tupfer'||h%2==0))N(bs,P(g,0),t,bs=='pizz'?.8:L*1.05,(.16+.34*I),{ein:.4,aus:1.6});
+   if(I>.7&&bs!='pizz')N('cello',P(g,12),t,L,.14*I,{ein:.3,aus:1});
+   if(!['stille','tupfer'].includes(T)){const lag=[[0,12],[4,12],[2,24],[7,12],[4,24],[0,24],[2,36]],mm=I<.3?1:I<.6?2:3,cre=T=='steigern'||T=='liegen';F.forEach((ins,i)=>{for(let q=0;q<mm;q++){const[z,o]=lag[(i*2+q)%(I>.8?7:5)];N(ins,P(g+z,o),t+Math.random()*.08,L*(cre?1:.98),(.07+.15*I)*(.85+Math.random()*.3),{ein:cre?L*.6:.5,an:cre?.25:.6,aus:1.5,hell:900+5200*I})}})}
+   // Tupfer
+   const tup=(k,v)=>{const i=pick(B.t||['klavier']),L_=[0,2,4,7,9],a=rnd(3);for(let q=0;q<k;q++)N(i,P(g+L_[(a+q*(chance(.5)?1:2))%5],24),t+b*(q*4/k+(q?0:0)),b*1.6,v*(q?.75:1))};if(T=='tupfer')tup(pick([2,3,4]),.27);if(T=='stille'&&chance(.7))tup(1,.24);if(T=='fläche'&&chance(.5*D))tup(2,.17);if(T=='nachklang')tup(2,.2);if(T.startsWith('höhe')&&B.t?.length){for(let q=0;q<8;q++)N(B.t[0],P(g+[0,2,4,7,4,2,7,4][q],24),t+q*b/2,b,.13)}
+   // Thema: Das Motiv läuft über zwei Takte, beim Höhepunkt in Oktaven mit Gegenstimme
+   if(/^(thema|höhe)/.test(T)&&B.m?.length){const zwei=T.endsWith('2'),mi=B.m[(this.mz||0)%B.m.length],hoch=['violine','floete','blockfloete','psalter','geigen','glas'].includes(mi)?24:['klavier','klarinette','mundharmonika'].includes(mi)?24:12;if(!this.halb){const spielM=(ins,o,v,le=1,ve=0)=>{let x=ve;for(const[z,l]of th){N(ins,P(z,o),t+x*b+(Math.random()-.5)*.02,l*b*le,v*(z>=4?1.08:.95),{ein:.07,aus:.6});x+=l}};spielM(mi,hoch,.26+.2*I);if(T.startsWith('höhe')){spielM('geigen',24,.2,1);spielM('horn',12,.26);if(zwei)spielM('cello',12,.18)}else if(I>.5)spielM(B.m[((this.mz||0)+1)%B.m.length],hoch==24?12:24,.12);this.halb=1;this.rest=1}else this.halb=0;if(!this.halb){}}else this.halb=0;
+   // Schlagwerk
+   const S_=(i,x,v,ra)=>this.schlag(i,t+x*b,v,ra,1);if(T=='steigern'&&(!Z||B.r!='herz')){for(let q=0;q<8;q++)S_(q%2?5:6,q/2,.05+.02*q*(.4+I))}if(T=='höhe1'){S_(0,0,.55);S_(11,0,.2);S_(1,2,.3)}if(T=='höhe2')S_(0,0,.4);
+   if(B.r=='pauken'&&h%2==0&&I>.35&&chance(.6))S_(chance(.5)?0:1,0,.18+.2*I);if(B.r=='leise'&&chance(.15))S_(pick([2,5,6]),0,.16);if(B.r=='hand'&&I>.24&&T!='nachklang')for(const x of[[0,1.5,2,3],[0,1,2.5,3],[0,.75,2,3.5]][h%3])S_(x?pick([9,10]):8,x,(x?.12:.24)*(.6+.6*I));
+   if(B.r=='herz')for(const x of[0,.38,2,2.38])S_(8,x,(x%2?.2:.36)*(.5+.7*I),.62);if(B.r=='ticken')for(let q=0;q<8;q++)N('pizz',P(q%4==3?4:0,12),t+q*b/2,.3,(q%4?.1:.2)*(.6+.6*I));
+   if(B.r=='jagd')for(let q=0;q<16;q++)N('spic',P([0,0,1,0,0,3,1,0][q%8],q%16>11?12:0),t+q*b/4,.22,(q%4?.2:.4)*(.5+.6*I));if(B.r=='jagd'&&h%2)S_(0,0,.4);
+   if(B.r=='marsch'){for(const x of[0,1,1.5,2,3,3.25,3.5,3.75])S_(x%1?5:3,x,.09+.1*I,.8);if(h%2==0)S_(0,0,.4)}
+   if(B.r=='puls'&&I>.22&&T!='nachklang')for(let i=0;i<8;i++)if(i!=5)N('spic',P(g+(i%4==3?4:0),i%8>5?12:0),t+i*b/2,.4,(i%4?.14:.24)*(.5+.7*I));
+   if(this.halb==1){this.schritt=st;this.halb=2;if(chance(.5))this.mz=(this.mz||0)+1}else{this.schritt=st+1;this.halb=0}
+   this.nx+=L;return}
+  // ---------- Kampf: steigt mit der Not, bricht kurz vor dem Ende ab ----------
+  const kl=this.kl||0,T=kl>.86?(st%4==3?'bruch':'not'):st<2?'auftakt':['treib','treib','thema1','thema2','treib','bruch','thema1','thema2'][(st-2)%8],b=60/(s.t*(B.tempo||1)*(1+kl*.12)),L=b*4,g=L0.h[Math.floor(st/2)%L0.h.length],P=(z,o)=>this.stz(s,z,o),V=.7+.45*kl,S_=(i,x,v,ra=.9)=>this.schlag(i,t+x*b,v,ra,1);
+  if(T!='bruch'&&T!='auftakt'){const dicht=kl>.45?16:8;for(let i=0;i<dicht;i++){const q=i*8/dicht;N('spic',P(g+[0,0,2,0,4,0,2,1][i%8],q>5?12:0),t+i*b*4/dicht,.3,(i%(dicht/4)?.32:.58)*V)}}
+  if(T=='auftakt'){N('tremolo',P(0,12),t,L,.4,{ein:L*.8,an:.1});S_(0,0,.7,.8);if(st)for(let q=0;q<8;q++)S_(6,q/2,.08+q*.04)}
+  if(T=='bruch'){S_(4,0,.6,.7);N('bass',P(0,0),t,L*1.4,.5,{ein:.02,aus:2});for(const x of[1.5,1.9,3,3.4])S_(8,x,.4,.6)}
+  else if(T!='auftakt'){for(const x of kl>.6?[0,.75,1.5,2,2.75,3.5]:[[0,1.5,3],[0,1,2.5],[0,1.5,2.5,3.5]][st%3])S_(x?pick([2,3]):pick([4,0]),x,(x?.36:.62)*V);N('bass',P(g,0),t,L,.46*V,{ein:.05,aus:.4})}
+  if(kl>.25&&T!='bruch')F.slice(0,2).forEach(i=>[0,4].forEach(z=>N(i,P(g+z,24),t,L,.12+.12*kl,{ein:.1,aus:.5})));if(T=='not')N('tremolo',P(g+1,36),t,L,.3,{ein:.4,aus:.3});
+  if(T.startsWith('thema')&&!this.halb){let x=0;for(const[z,l]of T=='thema1'?L0.a:L0.b){N('horn',P(z,12),t+x*b,l*b,.42*V,{ein:.06,aus:.3});if(kl>.4)N('violine',P(z,24),t+x*b,l*b,.3*V,{ein:.05,aus:.3});if(kl>.65)N('geigen',P(z+2,24),t+x*b,l*b,.18,{ein:.05,aus:.3});x+=l}this.halb=1}else if(T.startsWith('thema'))this.halb=2;
+  if(st%8==7&&this.halb!=1)S_(11,1,.24);if(T.startsWith('thema')&&this.halb==1){}else{this.schritt=st+1;this.halb=0}this.nx+=L},
+ stz(s,z,o=0){const k=s.s,n=k.length,z0=Math.round(z);return ST[this.jetzt].g+k[((z0%n)+n)%n]+12*Math.floor(z0/n)+o},
+ // Geräusche
+ rausch(t,d,v,f=1200,ty='bandpass',q=.7){const s=this.c.createBufferSource(),g=this.c.createGain(),b=this.c.createBiquadFilter();b.type=ty;b.frequency.value=f;b.Q.value=q;s.buffer=this.rb;s.loop=true;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b).connect(g).connect(this.fxg);s.start(t,Math.random());s.stop(t+d+.05)},
+ fx(n){const c=this.c;if(!c||!this.an||c.state!='running')return;const t=c.currentTime+.005,F=(f,d,v,ty='sine',z,a=0)=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.setValueAtTime(f,t+a);if(z)o.frequency.exponentialRampToValueAtTime(z,t+a+d);g.gain.setValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);o.connect(g).connect(this.fxg);g.connect(this.h);o.start(t+a);o.stop(t+a+d+.05)},N=(i,m,a,d,v)=>this.note(i,m,t+a,d,v,{dir:1});
+  ({tick:()=>this.rausch(t,.025,.14,2600),ok:()=>{this.rausch(t,.05,.26,1500);F(210,.09,.14)},zurück:()=>this.rausch(t,.06,.22,700),schritt:()=>this.rausch(t,.07,.1+Math.random()*.05,420+rnd(300)),stoß:()=>F(85,.1,.3),
+   treffer:()=>{this.rausch(t,.16,.9,900);this.schlag(3,t,.7,1.2)},wucht:()=>{this.rausch(t,.5,1,420);this.schlag(4,t,1,.85);this.schlag(0,t,.6)},schwach:()=>this.rausch(t,.1,.4,1800),block:()=>{this.rausch(t,.08,.5,3000);this.schlag(9,t,.6)},
+   heil:()=>[62,67,71].forEach((m,i)=>N('harfe',m,i*.09,1,.5)),tod:()=>{N('cello',38,0,2.6,.6);N('cello',39,.2,2.4,.4)},motor:()=>{F(46,1.5,.2,'sawtooth',84);F(92,1.3,.05,'square',160)},hupe:()=>{F(392,.25,.12,'square');F(494,.25,.1,'square')},tür:()=>{this.rausch(t,.1,.5,500);F(90,.16,.5,'sine',55,.08)},klopf:()=>[0,.22,.42].forEach(a=>{this.schlag(8,t+a,1,.8);F(120,.07,.5,'sine',70,a)}),anruf:()=>[0,.18,.7,.88].forEach(a=>F(880,.12,.08,'triangle',0,a)),
+   geld:()=>[0,.06].forEach((a,i)=>F(1200+i*500,.18,.05,'triangle',0,a)),naht:()=>{this.schlag(4,t,.9,.8);this.schlag(11,t,.4,1.6);N('tremolo',57,0,.9,.6);N('tremolo',58,0,.9,.5)},reif:()=>[50,57,62,66,69].forEach((m,i)=>N('harfe',m,i*.16,1.6,.5)),wahl:()=>{this.schlag(6,t,.5);N('bass',38,0,2,.6)},ruf:()=>F(300+rnd(200),.25,.06,'triangle',180+rnd(80))}[n]||(()=>{}))()},
+};
