@@ -1,0 +1,43 @@
+# Findlinge
+
+Ein düsteres Rollenspiel in der Lausitz und im Spreewald, November 2036. 153 eigene Wesen, sechzehn Nebengeschichten, mehrere Enden.
+
+## Auf Cloudflare bringen (alles im Browser)
+
+1. Auf GitHub ein neues Repository `findlinge` anlegen und den Inhalt dieses Ordners hochladen. `package.json` und `wrangler.jsonc` müssen ganz oben liegen.
+2. Im Cloudflare-Dashboard unter Workers & Pages eine neue Anwendung aus diesem Repository anlegen. Name: `findlinge`. Deploy-Befehl: `npx wrangler deploy`. Ein Build-Befehl ist nicht nötig.
+3. Adresse öffnen, in Safari „Zum Home-Bildschirm“ wählen.
+4. Im Spiel: Einstellungen, „Neuen Passkey anlegen“. Auf weiteren Geräten „mit Passkey anmelden“.
+
+Der Speicher (Durable Object mit SQLite) entsteht beim ersten Deploy von selbst. Es ist keine Datenbank und kein Schlüssel einzurichten.
+
+## Aufbau
+
+| Datei | Inhalt |
+|---|---|
+| `public/js/geschichte.js` | Handlung, Gespräche, Entscheidungen, Enden |
+| `public/js/gespraeche.js` | Themen je Person, Leute auf der Straße, Trauer |
+| `public/js/kapitel.js` | Ermittlung, Kapitel je Seite, Zeit nach dem Landtag |
+| `public/js/neben.js`, `neben2.js` | Nebengeschichten, Fährten, Zusammenleben mit Tieren |
+- `js/fahrzeug.js`: Autos und Lastwagen; `js/fahrten.js`: Dienstwagen und Fahrszenen; `js/laeden.js`: Konsum, Hofladen, Nahkauf
+| `public/js/regie.js` | Gemeinsame Helfer für Szenen |
+| `public/js/orte.js` | Orte und Innenräume als Beschreibung |
+| `public/js/daten.js` | Wesen, Attacken, Gegenstände |
+| `public/js/arten.js` | 95 weitere Wesen, Vorkommen nach Ort, Tageszeit und Wetter |
+| `public/js/kampf.js` | Kampfregeln |
+| `public/js/welt.js` | Baut aus einem Ort die 3D-Szene, Licht, Wetter |
+| `public/js/einrichtung.js` | Häuser, Läden, Möbel |
+| `public/js/rig.js` | Gelenke und Bewegungsarten |
+| `public/js/steuerung.js` | Steuerung |
+| `public/js/tieroptik.js` | Oberfläche der Tiere: Fell, Licht |
+| `public/js/menschen.js`, `wesen.js` | 3D-Modelle, vollständig aus Code |
+| `public/js/ton.js` | Filmmusik, die sich beim Spielen komponiert |
+| `public/js/haupt.js` | Steuerung, Kamera, Tagesablauf, Menüs |
+| `public/js/stand.js` | Spielstand, lokal und in der Wolke |
+| `src/worker.js` | Auslieferung, Passkey, Speicherstände |
+
+Bei Änderungen in `public/sw.js` die Versionsnummer `findlinge-11` erhöhen.
+
+## Lizenzen
+
+three.js (MIT), Schrift Barlow Condensed (SIL Open Font License). Instrumentenaufnahmen aus VSCO 2 Community Edition und VCSL (beide CC0). Alles andere ist für dieses Spiel entstanden.
