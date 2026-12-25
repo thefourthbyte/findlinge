@@ -7,7 +7,7 @@ Ein düsteres Rollenspiel in der Lausitz und im Spreewald, November 2036. 153 ei
 1. Auf GitHub ein neues Repository `findlinge` anlegen und den Inhalt dieses Ordners hochladen. GitHub nimmt im Browser höchstens 100 Dateien auf einmal. Deshalb in zwei Schritten: erst alles ohne `public/stimme`, dann den Ordner `public` mit nur `stimme` darin. Beides auf der Hauptseite des Repositorys ablegen, dann fügt es sich zusammen. `package.json` und `wrangler.jsonc` müssen ganz oben liegen.
 2. Im Cloudflare-Dashboard unter Workers & Pages eine neue Anwendung aus diesem Repository anlegen. Name: `findlinge`. Deploy-Befehl: `npx wrangler deploy`. Ein Build-Befehl ist nicht nötig.
 3. Adresse öffnen, in Safari „Zum Home-Bildschirm“ wählen.
-4. Im Spiel: Einstellungen, „Neuen Passkey anlegen“. Auf weiteren Geräten „mit Passkey anmelden“.
+4. Im Startmenü „Mit Passkey synchronisieren“, dann „Neuen Passkey anlegen“. Auf weiteren Geräten „Mit vorhandenem Passkey anmelden“. Der Passkey gilt nur für diese Adresse.
 
 Der Speicher (Durable Object mit SQLite) entsteht beim ersten Deploy von selbst. Es ist keine Datenbank und kein Schlüssel einzurichten.
 
@@ -19,7 +19,10 @@ Der Speicher (Durable Object mit SQLite) entsteht beim ersten Deploy von selbst.
 | `public/js/gespraeche.js` | Themen je Person, Leute auf der Straße, Trauer |
 | `public/js/kapitel.js` | Ermittlung, Kapitel je Seite, Zeit nach dem Landtag |
 | `public/js/neben.js`, `neben2.js` | Nebengeschichten, Fährten, Zusammenleben mit Tieren |
+- `js/szenendinge.js`: Jacke, Koffer, Spritzen, Lampe, Tuch, Schatten am Fenster
+- `js/moebel.js`, `js/strasse.js`: Möbel, Straßenausstattung; `js/szenenbild.js`, `js/requisiten.js`: Szenenbilder zu Gesprächen; `js/wegweiser.js`: Pfeil zum nächsten Ziel
 - `js/fahrzeug.js`: Autos und Lastwagen; `js/fahrten.js`: Dienstwagen und Fahrszenen; `js/laeden.js`: Konsum, Hofladen, Nahkauf
+| `public/js/vorspann.js`, `public/bild/` | Gemalter Vorspann und seine Bilder |
 | `public/js/regie.js` | Gemeinsame Helfer für Szenen |
 | `public/js/orte.js` | Orte und Innenräume als Beschreibung |
 | `public/js/daten.js` | Wesen, Attacken, Gegenstände |
@@ -36,7 +39,7 @@ Der Speicher (Durable Object mit SQLite) entsteht beim ersten Deploy von selbst.
 | `public/js/stand.js` | Spielstand, lokal und in der Wolke |
 | `src/worker.js` | Auslieferung, Passkey, Speicherstände |
 
-Bei Änderungen in `public/sw.js` die Versionsnummer `findlinge-11` erhöhen.
+Bei Änderungen in `public/sw.js` die Versionsnummer in der ersten Zeile (`findlinge-…`) erhöhen.
 
 ## Lizenzen
 

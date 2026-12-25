@@ -13,7 +13,7 @@ export const KOST=[2,3,5,3],ARTN=['schnell','normal','schwer','stört'];
 // hp, Angriff, Abwehr, Tempo · tr = Gemüt (angst, hunger, revier, schmerz) · zu = [Reifeform, Vertrauen, Stufe]
 const w=(n,el,hp,a,d,t,tr,cov,txt,zu)=>({n,el,hp,a,d,t,tr,cov,txt,zu});
 export const WESEN={
- glimmolch:w('Glimmolch','Glut',44,11,9,10,'angst','Erde','Feuersalamander, dessen Drüsen Schwelgas speichern. Legt sich zum Schlafen auf Heizungsrohre.',['schlackwaran',62,2]),
+ glimmolch:w('Glutmolch','Glut',44,11,9,10,'angst','Erde','Feuersalamander, dessen Drüsen Schwelgas speichern. Legt sich zum Schlafen auf Heizungsrohre.',['schlackwaran',62,2]),
  schlackwaran:w('Schlackwaran','Glut',68,14,13,8,'revier','Erde','Trägt erkaltete Schlacke als Panzer. Wächst nur, wenn er sich sicher fühlt.'),
  fliessotter:w('Fließotter','Wasser',42,10,9,13,'hunger','Kraut','Lebt in den Spreewaldfließen. Trägt immer denselben Stein bei sich.',['grubenotter',62,2]),
  grubenotter:w('Grubenotter','Wasser',66,14,11,12,'revier','Strom','Taucht bis in geflutete Stollen. Die Leuchtstreifen weisen den Weg zurück.'),
@@ -43,8 +43,16 @@ export const WESEN={
  plon:w('Plon','Glut',64,14,11,13,'hunger','Strom','Der Hausdrache. Bringt Getreide und Geld. Woher, fragt man besser nicht.'),
  mutterflöz:w('Das Flöz','Glut',190,15,15,4,'schmerz','Erde','Älter als die Kohle.'),
 };
+// Artikel zur Art: mit(a,männlich,weiblich,sächlich)
+const WEIB=new Set('schlotkrähe moorunke milanode mittagsfrau nadelmaus heidelerche kreuzspinnerin ameisenbär kippenkröte baggerkrabbe zechenziege glühmade teerente kellerassel briefkastenmeise regentaube ampelmaus friedhofskatze heizkörperechse aktenmotte fließnatter erlenkönigin nebelkuh gurkenkröte moorleuchte trafomotte reifenschlange minenspürratte funkfledermaus panzerassel schornsteinfegerin probe17 probe31 kornmuhme totenfrau frostmaus sturmsau sonnenechse gewitterkrähe schneeeule stapelratte trümmerkatze quellnatter kahnschnecke ziegelassel nachtfrau'.split(' ')),SÄCH=new Set('moosreh brikettel zunderreh heumännel rotorkitz suchscheinwerfer wassermannskind goldhuhn mammutkalb staubrind irrlicht klagehuhn mutterflöz'.split(' '));
+export const mitArt=(a,m,f,n)=>WEIB.has(a)?f:SÄCH.has(a)?n:m;
+// Fürwörter zur Art: die Sätze sind für „er“ geschrieben
+const FW={f:{Er:'Sie',er:'sie',ihn:'sie',ihm:'ihr',Ihm:'Ihr',sein:'ihr',seiner:'ihrer'},n:{Er:'Es',er:'es',ihn:'es'}};
+export const fw=(a,t,weib)=>{const q=weib?FW.f:mitArt(a,0,FW.f,FW.n);return q?t.replace(/[A-Za-zÄÖÜäöüß]+/g,w=>q[w]||w):t};
+// „Die Gurkenkröte ist hungrig“
+export const stimmung=(a,tr=WESEN[a].tr)=>{const n=WESEN[a].n;return(/^(Das |Letzter|Schwarzer|Probe)/.test(n)?'':mitArt(a,'Der ','Die ','Das '))+n+(tr=='angst'||tr=='hunger'?' ist ':' ')+fw(a,GEMÜT[tr][0])};
 export const GEMÜT={angst:['ängstlich','Abstand halten'],hunger:['hungrig','Füttern'],revier:['verteidigt sein Revier','Standhalten'],schmerz:['hat Schmerzen','Behandeln']};
-export const NAMEN='Ilse Bolle Kalle Frieda Oskar Trude Paul Hanka Jurij Marko Lenka Gustav Elli Bruno Wanda Emil Rosa Karl Minna Otto Hilde Fritz Alma Willi Else Kito Měto Hanzo Lisa Pavel'.split(' ');
+export const NAMEN='Bolle Kalle Oskar Paul Marko Gustav Bruno Emil Otto Fritz Willi Měto Hanzo Egon Kurt Erwin Rudi Hugo Alwin Bodo Ewald Ludwig Knut Theo Juro Handrij Schorsch Zwieback Murmel Knäcke Fips'.split(' ');
 export const DINGE={
  futter:['Futter','Beruhigt hungrige Tiere. Im Kampf füttern.',6],verband:['Verband','Heilt ein Tier um die Hälfte.',14],notfall:['Notfallset','Rettet ein zusammengebrochenes Tier nach dem Kampf.',38],
  impfstoff:['Impfstoff','Eine Dosis. Knapp und umstritten.',45],mittel:['Fiebermittel','Senkt dein Fieber oder das eines Tieres.',22],kaffee:['Kaffee','Gibt dir etwas Kraft.',3],maske:['Maske','Schützt dich beim Behandeln vor dem Fieber.',12],

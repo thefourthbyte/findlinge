@@ -25,17 +25,53 @@ export const HELDEN=[[['Hanka Lehnigk','frau1','aus Kaltenbruck, sorbische Groß
 const fest=d=>{const s=d?.s;if(s?.name){const H=HELDEN[s.frau?0:1];if(!H.some(h=>h[0]==s.name)){const h=H.find(h=>h[1]==s.look)||H[0];s.name=h[0];s.look=h[1];s.her=h[3]}}return d};
 export const plätze=()=>[0,1,2].map(i=>{try{const d=JSON.parse(lies('p'+i)||'null');return fest(d)}catch(e){return null}});
 export let platz=0;export const setPlatz=p=>platz=p;
-export const sichern=(warten)=>{if(!S||S.ende)return;const d={t:Date.now(),s:S};schreib('p'+platz,JSON.stringify(d));if(!warten)WOLKE.schick(platz,d)};
-export const laden=p=>{const d=plätze()[p];if(!d)return null;platz=p;S=d.s;return S};
-export const löschen=p=>{schreib('p'+p,null);WOLKE.schick(p,{t:Date.now(),s:null})};
+export const sichern=(warten)=>{if(!S||S.ende)return;const d={t:Date.now(),s:S};schreib('p'+platz,JSON.stringify(d));if(!warten)WOLKE.schick(platz)};
+export const laden=p=>{const d=plätze()[p];if(!d)return null;platz=p;S=d.s;for(const m of[...(S.team||[]),...(S.stall||[]),...(S.tot||[])])if(m?.n=='Glimmolch')m.n='Glutmolch';return S};
+// Gelöschtes bleibt als leerer Eintrag stehen, damit auch das Löschen auf die anderen Geräte kommt
+export const löschen=p=>{schreib('p'+p,JSON.stringify({t:Date.now(),s:null}));WOLKE.schick(p)};
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''),ub=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-const api=async(p,b)=>{const r=await fetch('api/'+p,{method:b===undefined?'GET':'POST',headers:b===undefined?{}:{'content-type':'application/json'},body:b===undefined?undefined:JSON.stringify(b),credentials:'same-origin'});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.fehler||'Fehler '+r.status),{code:r.status});return j};
-export const WOLKE={da:false,an:false,stand:'',
- async start(){if(location.protocol=='file:'||/claude/.test(location.hostname))return;try{const j=await api('ich');this.da=true;this.an=!!j.an;if(this.an)await this.abgleich()}catch(e){this.da=false}},
- // neuerer Stand gewinnt, je Speicherplatz
- async abgleich(){const j=await api('stand');for(let i=0;i<3;i++){const l=plätze()[i],w=j.plaetze?.[i];if(w&&(!l||w.t>l.t)){schreib('p'+i,w.s?JSON.stringify(w):null)}else if(l&&(!w||l.t>w.t))await api('stand',{platz:i,...l})}this.stand='abgeglichen'},
- schick(p,d){if(!this.an)return;clearTimeout(this['z'+p]);this['z'+p]=setTimeout(()=>api('stand',{platz:p,...d}).then(()=>this.stand='gesichert').catch(e=>{this.stand=e.code==401?'abgemeldet':'nicht erreichbar';if(e.code==401)this.an=false}),2500)},
- async anlegen(){const o=await api('neu',{});const c=await navigator.credentials.create({publicKey:{challenge:ub(o.frage),rp:{name:'Findlinge',id:location.hostname},user:{id:ub(o.nutzer),name:'Findlinge',displayName:'Findlinge'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{residentKey:'required',userVerification:'preferred'},attestation:'none'}});
-  await api('neu2',{id:c.id,schluessel:b64(c.response.getPublicKey()),alg:c.response.getPublicKeyAlgorithm(),daten:b64(c.response.clientDataJSON),auth:b64(c.response.getAuthenticatorData()),nutzer:o.nutzer});this.an=true;await this.abgleich()},
- async anmelden(){const o=await api('login',{});const c=await navigator.credentials.get({publicKey:{challenge:ub(o.frage),rpId:location.hostname,userVerification:'preferred'}});await api('login2',{id:c.id,daten:b64(c.response.clientDataJSON),auth:b64(c.response.authenticatorData),sig:b64(c.response.signature)});this.an=true;await this.abgleich()},
- async abmelden(){await api('raus',{});this.an=false}};
+const api=async(p,b,mehr)=>{const r=await fetch('api/'+p,{method:b===undefined?'GET':'POST',headers:b===undefined?{}:{'content-type':'application/json'},body:b===undefined?undefined:JSON.stringify(b),credentials:'same-origin',...mehr});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.fehler||'Fehler '+r.status),{code:r.status});return j};
+// ---------- Abgleich mit Passkey ----------
+// Je Platz merkt sich das Gerät, auf welchem Stand der Wolke es aufbaut (basis) und was es zuletzt geschickt hat (weg).
+// So ist immer klar, welche Seite weitergespielt hat. Haben es beide, fragt das Spiel nach, statt etwas zu überschreiben.
+const mk=i=>{try{return JSON.parse(lies('sync'+i))||{basis:0,weg:[]}}catch(e){return{basis:0,weg:[]}}},mkS=(i,m)=>schreib('sync'+i,JSON.stringify(m)),uhr=()=>new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+export const WOLKE={da:false,an:false,stand:'',konflikt:[],hier:location.protocol!='file:'&&!/claude/.test(location.hostname),kette:Promise.resolve(),
+ // Setzt das Hauptprogramm: Platz, der gerade gespielt wird (oder -1), ob gerade eine Szene läuft, und das Übernehmen im laufenden Spiel
+ spielt:()=>-1,beschäftigt:()=>false,übernimm:()=>{},geändert:()=>{},
+ nach(f){const p=this.kette.then(f);this.kette=p.catch(()=>{});return p},
+ konto(k){if(k&&lies('konto')!=k){for(let i=0;i<3;i++)schreib('sync'+i,null);schreib('konto',k)}},
+ // Im Titel nur zeigen, wenn klar ist, dass hier niemand angemeldet ist
+ anbieten(){return this.hier&&!this.an&&this.kannPasskey()&&(this.da||!lies('konto'))},
+ kannPasskey:()=>!!window.PublicKeyCredential,
+ fehler(e){if(e.code==401){this.an=false;this.stand='abgemeldet'}else this.stand='keine Verbindung, wird nachgeholt'},
+ async start(){if(!this.hier)return;try{const j=await api('ich');this.da=true;this.an=!!j.an;if(this.an){this.konto(j.konto);await this.abgleich()}else this.geändert()}catch(e){if(!this.da)this.stand='keine Verbindung';else this.fehler(e)}},
+ offen(){return plätze().some((l,i)=>l&&l.t!=mk(i).basis)},
+ abgleich(){return this.nach(async()=>{const j=await api('stand'),K=[];let neu=0;
+  for(let i=0;i<3;i++){const l=plätze()[i],w=j.plaetze?.[i],m=mk(i),lt=l?.t||0,wt=w?.t||0;if(wt&&m.weg.includes(wt))m.basis=wt;
+   if(lt==wt){mkS(i,{basis:wt,weg:[]});continue}
+   const holen=()=>{neu=1;schreib('p'+i,JSON.stringify(w));mkS(i,{basis:wt,weg:[]})},aktiv=this.spielt()==i;
+   if(!w||wt==m.basis){mkS(i,m);await this.sende(i);continue}
+   if(!l?.s&&!aktiv){if(l&&lt!=m.basis&&!w.s)mkS(i,{basis:wt,weg:[]});holen();continue}
+   if(!w.s){mkS(i,{basis:wt,weg:[]});if(lt==m.basis&&!aktiv)holen();else await this.sende(i);continue}
+   if(lt==m.basis&&!aktiv){holen();continue}
+   if(lt==m.basis&&!this.beschäftigt()){holen();this.übernimm(i);continue}
+   K.push({p:i,w,nur:lt==m.basis})}
+  this.konflikt=K;this.stand=K.length?'zwei verschiedene Stände':'abgeglichen um '+uhr();if(neu||K.length)this.geändert()})},
+ // Schickt den aktuellen Stand eines Platzes. Der Server nimmt ihn nur, wenn er auf seinem aufbaut
+ async sende(i,mehr){const l=plätze()[i],m=mk(i);if(!l||l.t==m.basis)return;m.weg=[...m.weg,l.t].slice(-8);mkS(i,m);const r=await api('stand',{platz:i,t:l.t,s:l.s,basis:m.basis},mehr);if(r.ok){const n=mk(i);mkS(i,{basis:l.t,weg:n.weg.filter(t=>t>l.t)});this.stand='gesichert um '+uhr();return}
+  if(m.weg.includes(r.neuer)&&r.neuer!=l.t){mkS(i,{basis:r.neuer,weg:[]});return this.sende(i,mehr)}
+  this.stand='zwei verschiedene Stände';this.prüfen=1},
+ schick(p){if(!this.an||this['z'+p])return;this['z'+p]=setTimeout(()=>{this['z'+p]=0;if(this.konflikt.some(k=>k.p==p))return;this.nach(()=>this.sende(p)).then(()=>{if(this.prüfen){this.prüfen=0;return this.abgleich()}}).catch(e=>this.fehler(e))},2500)},
+ // Beim Weglegen des Geräts: sofort, auch wenn die Seite gleich angehalten wird
+ sofort(){if(!this.an)return;for(let i=0;i<3;i++){clearTimeout(this['z'+i]);this['z'+i]=0;const l=plätze()[i];if(!l||l.t==mk(i).basis||this.konflikt.some(k=>k.p==i))continue;this.sende(i,{keepalive:JSON.stringify(l).length<55000}).then(()=>{if(this.prüfen){this.prüfen=0;return this.abgleich()}}).catch(e=>this.fehler(e))}},
+ // Zurück im Spiel oder wieder im Netz
+ async wieder(){if(!this.hier)return;if(!this.da)return this.start();if(this.an)try{await this.abgleich()}catch(e){this.fehler(e)}},
+ // Antwort auf „Welcher Stand gilt?“: hier, dort oder beide
+ lösen(k,wie,frei){this.konflikt=this.konflikt.filter(q=>q!=k);const i=k.p,l=plätze()[i];if(wie=='dort'){schreib('p'+i,JSON.stringify(k.w));mkS(i,{basis:k.w.t,weg:[]});return}
+  mkS(i,{basis:k.w.t,weg:[]});if(l&&l.t==k.w.t)l.t++;if(wie=='beide')schreib('p'+frei,JSON.stringify({t:Date.now(),s:k.w.s}));this.sofort()},
+ // Die Einmal-Fragen holt das Spiel schon beim Öffnen des Fensters. Dann folgt der Passkey direkt auf das Antippen, wie Safari es verlangt
+ async vorbereiten(){const[neu,alt]=await Promise.all([api('neu',{}),api('login',{})]);return{neu,alt}},
+ async anlegen(o){const c=await navigator.credentials.create({publicKey:{challenge:ub(o.frage),rp:{name:'Findlinge',id:location.hostname},user:{id:ub(o.nutzer),name:'Findlinge',displayName:'Findlinge'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{residentKey:'required',userVerification:'preferred'},attestation:'none'}});
+  const j=await api('neu2',{id:c.id,schluessel:b64(c.response.getPublicKey()),alg:c.response.getPublicKeyAlgorithm(),daten:b64(c.response.clientDataJSON),auth:b64(c.response.getAuthenticatorData()),nutzer:o.nutzer});this.konto(j.konto);this.an=true;await this.abgleich()},
+ async anmelden(o){const c=await navigator.credentials.get({publicKey:{challenge:ub(o.frage),rpId:location.hostname,userVerification:'preferred'}});const j=await api('login2',{id:c.id,daten:b64(c.response.clientDataJSON),auth:b64(c.response.authenticatorData),sig:b64(c.response.signature)});this.konto(j.konto);this.an=true;await this.abgleich()},
+ async abmelden(){await this.kette;if(this.offen())await this.abgleich().catch(()=>{});await api('raus',{});this.an=false;this.konflikt=[];this.stand=''}};

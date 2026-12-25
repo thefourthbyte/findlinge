@@ -17,7 +17,7 @@ const ST={ // g Grundton, t Tempo, s Skala, stil im gemischten Modus, bes = fest
  klinik:{g:42,t:50,s:MOLL,stil:'nord',bes:{m:['glas','klavier'],t:['glas'],f:['tremolo'],b:['bass'],r:0},d:.45,hall:1.2},
  laden:{g:48,t:88,s:MIX,stil:'sage',bes:{m:['klarinette','blockfloete'],t:['pizz','harfe'],f:['bratschen'],b:['pizz'],r:0},d:.9,hall:.3},
  bar:{g:41,t:62,s:DOR,stil:'nord',bes:{m:['klarinette','klavier'],t:['klavier'],f:['cello'],b:['pizz'],r:0},d:.9,hall:.4},
- kirche:{g:38,t:44,s:DOR,stil:'nord',bes:{m:['orgel'],t:['glas'],f:['orgel'],b:['orgel'],r:0},d:.8,hall:1.6},
+ kirche:{g:38,t:44,s:DOR,stil:'nord',bes:{m:['orgel'],t:['glas'],f:['orgel'],b:['orgel'],r:0},d:.8,hall:1.6,v:.52},
  nahe:{g:41,t:56,s:DOR,stil:'nord',bes:{m:['klavier','violine'],t:['harfe'],f:['bratschen'],b:['bass'],r:0},d:.7},
  stadt:{g:38,t:72,s:MOLL,stil:'puls',d:.8},wald:{g:36,t:54,s:DOR,stil:'nord'},grube:{g:34,t:48,s:PHR,stil:'nord',d:.7},ernst:{g:38,t:52,s:MOLL,stil:'nord'},
  werk:{g:36,t:86,s:PHR,stil:'puls'},spree:{g:38,t:70,s:DOR,stil:'sage'},tiefe:{g:33,t:46,s:PHR,stil:'orch',d:.6},
@@ -65,17 +65,31 @@ const SZ={
  niederlage:{i:.3,z:.1,dauer:26,t:44,s:MOLL,m:['cello'],tu:['klavier'],f:['orgel'],b:['cello'],r:0,ein:'glocke',hall:1.5}};
 const WORT=[['krieg',/\b(Krieg|Mobilmachung|Raketen?|Front|einberufen|Kriegsrecht|Sirenen?)\b/],['trauer',/(atmet nicht mehr|ist tot\b|ist gestorben|begraben|Beerdigung|zudeckst|starb\b)/],['fund',/(Transponder|Einstich|Kanüle|Protokoll fehlt|gefälscht|Beweis|Seriennummer|NW-K)/]];
 export const TON={an:true,laut:1.3,jetzt:null,stil:4,buf:{},
- wach(){if(!this.c){try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const A=window.AudioContext||window.webkitAudioContext,c=this.c=new A();this.m=c.createGain();this.m.gain.value=0;const k=c.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=4;this.m.connect(k).connect(c.destination);
+ wach(){if(!this.c){try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const A=window.AudioContext||window.webkitAudioContext,c=this.c=new A();this.m=c.createGain();this.m.gain.value=0;const k=c.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=4;const lim=c.createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.09;const zu=c.createGain();zu.gain.value=.86;this.m.connect(k).connect(lim).connect(zu).connect(c.destination);
    const n=c.sampleRate*3.6|0,b=c.createBuffer(2,n,c.sampleRate);for(let q=0;q<2;q++){const d=b.getChannelData(q);let l=0;for(let i=0;i<n;i++){const x=i/n;l=l*(.35+x*.45)+(Math.random()*2-1)*(.65-x*.45);d[i]=l*Math.pow(1-x,2.8)}}
    this.h=c.createConvolver();this.h.buffer=b;this.hg=c.createGain();this.hg.gain.value=.8;this.h.connect(this.hg).connect(this.m);this.d=c.createGain();this.d.gain.value=.9;this.d.connect(this.m);this.mus=c.createGain();this.mus.connect(this.d);this.musH=c.createGain();this.musH.connect(this.h);this.neuBus(0);this.fxg=c.createGain();this.fxg.gain.value=.5;this.fxg.connect(this.m);
-   const r=this.rb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),e=r.getChannelData(0);for(let i=0;i<e.length;i++)e[i]=Math.random()*2-1;this.m.gain.linearRampToValueAtTime(this.an?this.laut:0,c.currentTime+2);this.hole('schlag');if(this.jetzt)this.besetze()}catch(e){this.c=null}}
+   const r=this.rb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),e=r.getChannelData(0);for(let i=0;i<e.length;i++)e[i]=Math.random()*2-1;this.m.gain.linearRampToValueAtTime(this.an?this.laut:0,c.currentTime+.35);this.hole('schlag');if(this.jetzt)this.besetze()}catch(e){this.c=null}}
   if(this.c&&this.c.state!='running')this.c.resume().catch(()=>{})},
  // Jede Szene spielt auf eigener Spur, damit sie sauber überblendet
- neuBus(weg=2.5){const c=this.c;if(!c)return;const a=this.bus;if(a){a.gain.cancelScheduledValues(c.currentTime);a.gain.setTargetAtTime(.0001,c.currentTime,weg/3);setTimeout(()=>{try{a.disconnect()}catch(e){}},(weg*2+4)*1000)}const b=this.bus=c.createGain();b.gain.value=1;b.connect(this.mus);b.connect(this.musH)},
+ neuBus(weg=2.5){const c=this.c;if(!c)return;const a=this.bus;if(a){a.gain.cancelScheduledValues(c.currentTime);a.gain.setTargetAtTime(.0001,c.currentTime,weg/3);setTimeout(()=>{try{a.disconnect()}catch(e){}},(weg*2+4)*1000)}const b=this.bus=c.createGain();b.gain.value=this.sz?1:ST[this.jetzt]?.v||1;b.connect(this.mus);b.connect(this.musH)},
  duck(v,z=.35){if(this.mus&&this.c)for(const g of[this.mus,this.musH])g.gain.setTargetAtTime(v,this.c.currentTime,z)},
  stumm(v){this.an=!v;if(this.c)this.m.gain.setTargetAtTime(v?0:this.laut,this.c.currentTime,.2)},
  // Aufnahmen erst laden, wenn eine Stimmung sie braucht
- async hole(n){if(this.buf[n]||!this.c)return;this.buf[n]=1;try{const r=await fetch(new URL('../ton/'+n+'.mp3',import.meta.url));if(!r.ok)throw r.status;this.buf[n]=await new Promise(async(ok,no)=>this.c.decodeAudioData(await r.arrayBuffer(),ok,no))}catch(e){this.buf[n]=null;this.fehlt=(this.fehlt||0)+1}},
+ async hole(n){if(this.buf[n]||!(this.c||this.oc))return;this.buf[n]=1;try{const r=await fetch(new URL('../ton/'+n+'.mp3',import.meta.url));if(!r.ok)throw r.status;this.buf[n]=await new Promise(async(ok,no)=>(this.c||this.oc).decodeAudioData(await r.arrayBuffer(),ok,no))}catch(e){this.buf[n]=null;this.fehlt=(this.fehlt||0)+1}},
+ // Vor der ersten Berührung schon laden und entschlüsseln, damit die Musik sofort einsetzen kann
+ vorladen(){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!this.c&&O)try{this.oc=new O(2,1,44100)}catch(e){}this.vl=Promise.all(['schlag','bass','cello','tremolo','klavier','glas','geigen','horn','bratschen','harfe','spic'].map(n=>this.hole(n)));return this.vl},
+ // Musik zum Vorspann, auf das Bild geschrieben: Atem und Herzschlag im Dunkeln, das Auge öffnet sich, der Sturz in die Pupille, die Ankunft
+ vorspann(){const c=this.c;if(!c||c.state!='running')return 0;const g=ST.titel.g,t=c.currentTime+.06,N=(i,n,a,d,v,o)=>this.note(i,n,t+a,d,v,o),S_=(i,a,v,r=1)=>this.schlag(i,t+a,v,r,1);
+  N('bass',g-12,0,4.3,.42,{ein:.5,an:.35,aus:1});N('tremolo',g+12,0,2.4,.13,{ein:1,an:.3,aus:1,hell:1400});for(const a of[0,.36,1.5,1.86])S_(8,a,a%1.5?.26:.42,.6);
+  N('glas',g+36,.3,3,.34);N('klavier',g+24,.32,3,.36);N('cello',g+12,.4,1.15,.46,{ein:.25,aus:.4});N('cello',g+15,1.5,.42,.42,{ein:.08,aus:.3});N('cello',g+19,1.9,1.7,.5,{ein:.08,aus:1});N('bratschen',g+12,.5,2.4,.2,{ein:.8,an:.4,aus:1,hell:2600});
+  N('klavier',g+37,1.62,2.2,.36);N('klavier',g+36,1.72,2.2,.22);S_(6,1.62,.16);
+  N('tremolo',g+24,2.1,2.35,.42,{ein:2,an:.06,aus:.18});N('tremolo',g+31,2.5,1.95,.34,{ein:1.7,an:.06,aus:.18});N('geigen',g+36,2.3,2.15,.36,{ein:2,an:.05,aus:.18});N('geigen',g+37,3.2,1.25,.3,{ein:1.1,an:.05,aus:.18});N('horn',g,2.6,1.85,.42,{ein:1.4,an:.12,aus:.2});
+  {let a=2.2,d=.3;while(a<4.42){N('spic',g+(d<.12?12:0),a,.2,.12+.42*((a-2.2)/2.2)**1.6);a+=d;d=Math.max(.085,d*.885)}for(let q=0;q<14;q++)S_(q%2?5:6,3.1+q*.095,.03+.026*q)}
+  S_(0,4.5,.58,.85);S_(4,4.5,.3,.75);S_(11,4.48,.22,.8);N("bass",g-12,4.5,5,.5,{ein:.03,aus:2.5});N('cello',g,4.5,4.6,.46,{ein:.06,aus:2});N('bratschen',g+19,4.5,4.6,.3,{ein:.15,aus:2});N('geigen',g+24,4.5,4.6,.3,{ein:.2,aus:2});N('geigen',g+27,4.55,4.4,.22,{ein:.3,aus:2});
+  [[0,1.5],[3,.5],[7,2],[5,1],[3,1],[2,2.4]].reduce((x,[z,l])=>{N('horn',g+12+z,4.62+x*.62,l*.62,.46,{ein:.06,aus:.5});N('cello',g+12+z,4.62+x*.62,l*.62,.26,{ein:.06,aus:.5});return x+l},0);[0,7,12,15,19,24,27,31].forEach((z,q)=>N('harfe',g+12+z,4.6+q*.085,2,.24));S_(1,7.1,.3);
+  this.nx=t+9.7;this.schritt=3;this.farbe=1;this.besetze();return t},
+ // Wer den Vorspann überspringt, landet auf der Ankunft
+ sprung(){const c=this.c;if(!c||c.state!='running')return;const g=ST.titel.g;this.neuBus(.5);const t=c.currentTime+.05;this.schlag(0,t,.8,.85,1);this.schlag(11,t,.24,.8,1);this.note('bass',g-12,t,4,.5,{ein:.03,aus:2});this.note('cello',g+12,t,3.6,.4,{ein:.1,aus:1.6});this.note('geigen',g+27,t,3.6,.26,{ein:.2,aus:1.6});this.note('klavier',g+24,t,3,.34);this.nx=t+3.2;this.schritt=5},
  bereit(n){return this.buf[n]&&this.buf[n]!==1},
  f:n=>440*2**((n-69)/12),
  // Ein Ton: nächste Aufnahme, leicht gestimmt, weicher Ansatz, langes Halten über Nachschlag der Aufnahme
@@ -93,7 +107,7 @@ export const TON={an:true,laut:1.3,jetzt:null,stil:4,buf:{},
  gibt:n=>!!ST[n],
  spiel(n,neu){if(this.jetzt==n&&!neu||!ST[n])return;this.jetzt=n;this.sz=null;this.kl=0;this.sg=.15;this.schritt=ST[n].k?0:1;this.halb=0;this.spann=0;this.lm=null;if(this.c)this.neuBus(ST[n].k?.5:3);this.grad=0;this.teil=null;this.rest=0;this.n=0;this.farbe=0;this.bogen=16;if(this.c){this.besetze();if(this.nx)this.nx=Math.max(this.c.currentTime+(ST[n].k?.05:.4),this.nx-5)}},
  st(z,o=0){const s=ST[this.jetzt],k=s.s,n=k.length;return s.g+k[((z%n)+n)%n]+12*Math.floor(z/n)+o},
- tick(){this.spann=(this.spann||0)*.94;const c=this.c;if(!c||!this.an||c.state!='running'||!this.jetzt||document.hidden)return;if(!this.nx||this.nx<c.currentTime-1)this.nx=c.currentTime+.2;while(this.nx<c.currentTime+.9)this.takt(this.nx)},
+ tick(){this.spann=(this.spann||0)*.94;const c=this.c;if(this.halt||!c||!this.an||c.state!='running'||!this.jetzt||document.hidden)return;if(!this.nx||this.nx<c.currentTime-1)this.nx=c.currentTime+.2;while(this.nx<c.currentTime+.9)this.takt(this.nx)},
  // ---------- Regie: Szene setzen, Spannung führen, Leitmotiv ansagen ----------
  szene(n,mehr={}){const Z=SZ[n];if(!Z||this.jetzt&&ST[this.jetzt]?.k&&!mehr.auchKampf)return;if(this.sz==n){this.szEnde=(this.c?.currentTime||0)+Z.dauer;return}const rang={ankunft:0,nähe:1,fund:2,gefahr:2,entscheidung:2,krieg:3,trauer:4,niederlage:4,sieg:3};if(this.sz&&(rang[this.sz]||0)>(rang[n]||0)&&this.c&&this.c.currentTime<this.szEnde-8)return;
   this.sz=n;this.szEnde=(this.c?.currentTime||0)+(mehr.dauer||Z.dauer);this.szAb=this.c?.currentTime||0;this.sg=Z.i;this.rest=0;this.teil=null;this.schritt=0;this.grad=0;if(!this.c)return;this.neuBus(n=='ankunft'?4:1.6);this.besetze();const t=this.c.currentTime+.08;this.nx=t+(Z.ein=='zug'?.2:1.1);this.akzent(Z.ein,t)},

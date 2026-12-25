@@ -36,8 +36,11 @@ export class Tresor {
     const c = zufall(32);
     this.sql.exec('DELETE FROM sitzung WHERE bis<?', Date.now());
     this.sql.exec('INSERT INTO sitzung VALUES(?,?,?)', b64(await sha(TE.encode(c))), nutzer, Date.now() + TAGE);
-    return { 'set-cookie': `findlinge=${c}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${TAGE / 1000}${url.protocol === 'https:' ? '; Secure' : ''}` };
+    return this.keks(c, url);
   }
+  keks(c, url) { return { 'set-cookie': `findlinge=${c}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${TAGE / 1000}${url.protocol === 'https:' ? '; Secure' : ''}` }; }
+  // Kennung, an der ein Gerät merkt, ob es noch derselbe Passkey-Speicher ist
+  async konto(nutzer) { return b64(await sha(TE.encode('konto' + nutzer))).slice(0, 16); }
   frage(nutzer) {
     const f = zufall(32);
     this.sql.exec('DELETE FROM frage WHERE bis<?', Date.now());
@@ -65,7 +68,13 @@ export class Tresor {
         b = JSON.parse(t || '{}');
       }
       const ich = await this.nutzer(req);
-      if (p === 'ich') return antwort({ an: !!ich });
+      if (p === 'ich') {
+        if (!ich) return antwort({ an: false });
+        // Wer spielt, bleibt angemeldet: Die Sitzung verlängert sich bei jedem Start
+        const c = req.headers.get('cookie').match(/(?:^|; )findlinge=([\w-]+)/)[1];
+        this.sql.exec('UPDATE sitzung SET bis=? WHERE id=?', Date.now() + TAGE, b64(await sha(TE.encode(c))));
+        return antwort({ an: true, konto: await this.konto(ich) }, 200, this.keks(c, url));
+      }
       if (p === 'neu' && req.method === 'POST') {
         if (this.eins('SELECT COUNT(*) n FROM schluessel').n >= 100) return antwort({ fehler: 'Keine neuen Passkeys mehr möglich' }, 403);
         const nutzer = ich || zufall(16);
@@ -77,7 +86,7 @@ export class Tresor {
         await this.schluessel(b.schluessel, b.alg);
         if (this.eins('SELECT id FROM schluessel WHERE id=?', String(b.id))) throw new Error('Passkey ist schon angelegt');
         this.sql.exec('INSERT INTO schluessel VALUES(?,?,?,?,?)', String(b.id), k.f.nutzer, String(b.schluessel), b.alg, k.zaehler);
-        return antwort({ ok: 1 }, 200, await this.sitzung(k.f.nutzer, url));
+        return antwort({ ok: 1, konto: await this.konto(k.f.nutzer) }, 200, await this.sitzung(k.f.nutzer, url));
       }
       if (p === 'login' && req.method === 'POST') return antwort({ frage: this.frage('') });
       if (p === 'login2' && req.method === 'POST') {
@@ -90,7 +99,7 @@ export class Tresor {
         if (!ok) throw new Error('Signatur stimmt nicht');
         if (k.zaehler && k.zaehler <= s.zaehler) throw new Error('Passkey wurde kopiert');
         this.sql.exec('UPDATE schluessel SET zaehler=? WHERE id=?', k.zaehler, s.id);
-        return antwort({ ok: 1 }, 200, await this.sitzung(s.nutzer, url));
+        return antwort({ ok: 1, konto: await this.konto(s.nutzer) }, 200, await this.sitzung(s.nutzer, url));
       }
       if (p === 'raus' && req.method === 'POST') {
         const c = (req.headers.get('cookie') || '').match(/(?:^|; )findlinge=([\w-]+)/)?.[1];
@@ -107,7 +116,8 @@ export class Tresor {
         const n = Number(b.platz), t = Number(b.t);
         if (![0, 1, 2].includes(n) || !(t > 0) || t > Date.now() + 864e5) return antwort({ fehler: 'Ungültiger Spielstand' }, 400);
         const alt = this.eins('SELECT t FROM stand WHERE nutzer=? AND platz=?', ich, n);
-        if (alt && alt.t > t) return antwort({ ok: 0, neuer: alt.t });
+        // „basis“ ist der Stand, auf dem das Gerät aufbaut. Liegt hier inzwischen ein anderer, wird nichts überschrieben.
+        if (alt && alt.t !== t && (b.basis === undefined ? alt.t > t : alt.t !== Number(b.basis))) return antwort({ ok: 0, neuer: alt.t });
         this.sql.exec('INSERT OR REPLACE INTO stand VALUES(?,?,?,?)', ich, n, t, b.s ? JSON.stringify(b.s) : null);
         return antwort({ ok: 1 });
       }

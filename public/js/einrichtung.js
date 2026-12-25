@@ -6,6 +6,7 @@ export const ziegel=(g,a)=>{const v=new T.Vector3(0,0,1).applyEuler(new T.Euler(
 const rund=(w,h,d,r=.12,x=0,y=0,z=0)=>{const s=new T.Shape(),a=w/2-r,b=d/2-r;s.moveTo(-a,-d/2);s.lineTo(a,-d/2);s.quadraticCurveTo(w/2,-d/2,w/2,-b);s.lineTo(w/2,b);s.quadraticCurveTo(w/2,d/2,a,d/2);s.lineTo(-a,d/2);s.quadraticCurveTo(-w/2,d/2,-w/2,b);s.lineTo(-w/2,-b);s.quadraticCurveTo(-w/2,-d/2,-a,-d/2);const g=new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:4});g.rotateX(-Math.PI/2);g.translate(x,y,z);return g};
 const B=(t,g,c,j=.08,m='welt')=>t.add(m,P(g,c,j));
 // ---------- Häuser ----------
+export const HAKEN={};
 export const maße=o=>{if(o.roh)return{w:6,d:5,fl:1,h:2.6,...o};const fl=Math.min(2,o.fl||1);return{...o,w:Math.min(8.4,(o.w||6)*.9),d:Math.min(5.4,o.d||5),fl,h:Math.min(2.6,o.h||2.6)}};
 HAUS.haus=(t,o0)=>{const o=maße(o0),{w,d,h,fl}=o,H=h*fl,putz=o.putz||'#b9ae98',dach=o.dach||'#7a4438',s=o.s||0,typ=o.typ||(o.flach?'glatt':['putz','umgebinde','putz','fachwerk'][Math.floor(hh(s,7)*4)]);
  t.add('welt',P(rund(w,H,d,.2),putz,.035));t.add('welt',P(rund(w+.12,.42,d+.12,.22),dunkel(putz,.62),.1));for(let i=0;i<w*2.2;i++)B(t,box(rr(.25,.5),.18,.06,rr(-w/2+.3,w/2-.3),rr(.08,.34),d/2+.06),dunkel(putz,rr(.5,.72)),.05);
@@ -18,19 +19,20 @@ HAUS.haus=(t,o0)=>{const o=maße(o0),{w,d,h,fl}=o,H=h*fl,putz=o.putz||'#b9ae98',
   // Schornstein mit Rauch, Dachrinne, Gaube
   const cx=w*(hh(s,3)>.5?.28:-.28);B(t,rund(.5,1.0,.46,.08,cx,H+dh*.62,-d*.12),'#7a4e40',.14);B(t,box(.6,.09,.56,cx,H+dh*.62+1.02,-d*.12),'#5a4a42');if(hh(s,5)>.35)t.rauch=[...(t.rauch||[]),[cx,H+dh*.62+1.2,-d*.12]];B(t,zyl(.05,.05,w+.6,7).rotateZ(1.57).translate(0,H-.14,d/2+ue+.03),'#5d6a68',.05,'weltn');B(t,zyl(.04,.04,H,7,w/2+.16,H/2,d/2+.14),'#5d6a68',.05,'weltn');
   if(w>5.4&&hh(s,11)>.3){const gx=w*(cx>0?-.2:.2);B(t,rund(1.25,.95,1.1,.08,gx,H+.12,d/2-.62),putz,.05);for(const q of[-1,1])B(t,box(.95,.07,1.4,gx+q*.4,H+1.3,d/2-.6,0,0,q*-.62),dach,.14);fensterR(t,gx,H+.62,d/2-.04,.62,.62,hh(s,13)>.4)}}
- const dx=o.dx||0,k=Math.max(1,Math.round(w/1.9));for(let f=0;f<fl;f++)for(let i=0;i<k;i++){const x=-w/2+(i+.5)*w/k;if(f==0&&Math.abs(x-dx)<.95)continue;const y=f*h+1.5,Z=d/2+.064,an=hh(i*7+f*3,s*10+w|0)>.4,ww=.8,hhh=.98;fensterR(t,x,y,Z,ww,hhh,an);
+ const dx=o.dx||0,k=Math.max(1,Math.round(w/1.9));for(let f=0;f<fl;f++)for(let i=0;i<k;i++){const x=-w/2+(i+.5)*w/k;if(f==0&&(o.laden||Math.abs(x-dx)<.95))continue;const y=f*h+1.5,Z=d/2+.064,an=hh(i*7+f*3,s*10+w|0)>.4,ww=.8,hhh=.98;fensterR(t,x,y,Z,ww,hhh,an);HAKEN.fenster?.(t,x,y,Z,ww,hhh,an,hh(i*13+f*5,s*7+3));
    if(o.laden&&f==0)continue;if(hh(s,17)>.35)for(const q of[-1,1])B(t,box(.36,hhh+.06,.05,x+q*(ww/2+.22),y,Z,q*.12),['#5f7a68','#7a4a3a','#4f6478','#8a7a4a'][Math.floor(hh(s,19)*4)],.08);if(hh(i,s+f)>.62&&f){B(t,box(.86,.14,.18,x,y-hhh/2-.12,Z+.12),'#6a4630');t.add('welt',...blattwerk(x,y-hhh/2+.04,Z+.06,34,.4,.09,.16,['#5f7040','#7d8f4c','#6a7a4a','#b8502e','#c9a04a'],.9))}if(an&&hh(i+3,s)>.4){const q=new T.PlaneGeometry(ww*.24,hhh);for(const e of[-1,1])t.add('welt',P(q.clone().translate(x+e*ww*.36,y,Z+.012),'#c9c0a8',.05))}}
  for(let f=0;f<fl;f++)for(const q of[-1,1])fensterR(t,q*(w/2+.03),f*h+1.5,rr(-.5,.5),.75,.95,hh(f,q+9+s)>.6,'#c4c0b2',q*Math.PI/2);
  // Schaufenster für Läden
- if(o.laden){for(const q of[-1,1]){const x=dx+q*(w/4+.3),W=w/2-1.3;fensterR(t,x,1.35,d/2+.06,W,1.5,1,'#4a3a2c');for(let i=0;i<7;i++)t.add('welt',P(rund(rr(.12,.24),rr(.14,.34),.16,.03,x-W/2+.2+i*(W-.3)/6.5,.66,d/2+.12),pickS(o.laden),.12))}for(let i=0;i<Math.round(w/.36);i++)B(t,box(.36,.04,1.0,-w/2+.18+i*.36,2.44,d/2+.55,0,.34),i%2?'#e0d8c4':o.markise||'#8a4a34',.04)}
+ if(o.laden){for(const q of[-1,1])HAKEN.schau?.(t,dx+q*(w/4+.3),d/2,w/2-1.3,q,o);for(let i=0;i<Math.round(w/.36);i++)B(t,box(.36,.04,1.0,-w/2+.18+i*.36,2.44,d/2+.55,0,.34),i%2?'#e0d8c4':o.markise||'#8a4a34',.04)}
  // Tür mit Bogen, Stufe, Laterne
  const tz=d/2+(typ=='umgebinde'?.2:.05);B(t,box(1.0,2.05,.1,dx,1.1,tz),o.tf||['#4a6452','#6a3a2e','#3f5266','#5a4632'][Math.floor(hh(s,23)*4)],.08);for(let i=0;i<4;i++)B(t,box(.02,1.9,.03,dx-.3+i*.2,1.1,tz+.05),'#2a221c');fensterR(t,dx,1.68,tz+.065,.42,.36,1,o.tf||'#3a3029');const bo=[];for(let i=0;i<=8;i++){const a=Math.PI*i/8;bo.push(box(.14,.26,.14,dx+Math.cos(a)*.62,2.02+Math.sin(a)*.34,tz+.03,0,0,a))}t.add('welt',...bo.map(g=>P(g,'#c4bca8',.08)));for(const q of[-1,1])B(t,box(.13,2,.14,dx+q*.6,1.02,tz+.03),'#c4bca8');t.add('welt',P(rund(1.6,.16,.7,.1,dx,0,tz+.35),'#77756e',.08),P(rund(1.2,.1,.36,.06,dx,.14,tz+.2),'#85827a',.08));
  B(t,box(.04,.04,.3,dx+.72,2.1,tz+.16),'#23282b');t.add('neon',zyl(.06,.09,.16,6,dx+.72,1.98,tz+.3));t.l.push({p:[dx+.3,2.1,tz+.8],c:'#ffb870',i:7,r:8});
  // Bewuchs und Kleinkram an der Wand
- if(hh(s,29)>.45){const q=hh(s,31)>.5?1:-1;for(let i=0;i<64;i++){const y=rr(.1,H*.9);t.add('welt',...blattwerk(q*(w/2-.1-Math.abs(rr(-1,1))*(1.1-y/H*.8)),y,d/2+.03,5,.13,.12,.09,['#5d6e36','#8a3a22','#a04a26','#b0702c','#4c5c30'],1.25))}for(let i=0;i<5;i++){const x0=q*(w/2-.15-i*.2);t.add('welt',P(loft([[x0,0,d/2+.05,.022,.018],[x0+rr(-.15,.15),H*.35,d/2+.05,.015,.014],[x0+rr(-.25,.2)*q,H*rr(.6,.85),d/2+.05,.006,.006]],'y',5),'#4a3a2c',.1))}}
- if(hh(s,37)>.4){const x=-w/2+.6;B(t,rund(.34,.4,.34,.1,x,0,d/2+.4),'#8a5a40');t.add('welt',...blattwerk(x,.6,d/2+.26,60,.22,.2,.3,['#5f7040','#7a8a50','#8a9a5c','#4f6038'],1.3))}
+ if(hh(s,29)>.45&&!o.laden){const q=hh(s,31)>.5?1:-1;for(let i=0;i<64;i++){const y=rr(.1,H*.9);t.add('welt',...blattwerk(q*(w/2-.1-Math.abs(rr(-1,1))*(1.1-y/H*.8)),y,d/2+.03,5,.13,.12,.09,['#5d6e36','#8a3a22','#a04a26','#b0702c','#4c5c30'],1.25))}for(let i=0;i<5;i++){const x0=q*(w/2-.15-i*.2);t.add('welt',P(loft([[x0,0,d/2+.05,.022,.018],[x0+rr(-.15,.15),H*.35,d/2+.05,.015,.014],[x0+rr(-.25,.2)*q,H*rr(.6,.85),d/2+.05,.006,.006]],'y',5),'#4a3a2c',.1))}}
+ if(hh(s,37)>.4&&!o.laden){const x=-w/2+.6;B(t,rund(.34,.4,.34,.1,x,0,d/2+.4),'#8a5a40');t.add('welt',...blattwerk(x,.6,d/2+.26,60,.22,.2,.3,['#5f7040','#7a8a50','#8a9a5c','#4f6038'],1.3))}
  if(o.graf){const[x,c,gx=0,gw=2.2,gh=.62,gy=.62]=o.graf,m=new T.Mesh(new T.PlaneGeometry(gw,gh),spray(x,gw,gh,c));m.position.set(gx,gy,d/2+.1);t.o.push(m)}
  if(o.txt){const m=new T.Mesh(new T.PlaneGeometry(o.tw||2.2,.42),schrift(o.txt,o.tw||2.2,.42,o.tb||'#3a3228',o.tc||'#efe6d0'));m.position.set(o.tx??dx,o.laden?(o.flach?H+.5:2.86):fl>1?2.95:2.5,d/2+(o.laden?(o.flach?.2:.12):typ=='umgebinde'?.42:.09));if(fl==1&&!o.laden){m.position.x=dx-1.0-(o.tw||2.2)/2+.1;m.position.y=2.3}t.o.push(m);t.add('welt',P(box((o.tw||2.2)+.1,.52,.04,m.position.x,m.position.y,m.position.z-.03),'#241e18'))}};
+{const h0=HAUS.haus;HAUS.haus=(t,o)=>{h0(t,o);if(!o.roh)HAKEN.haus?.(t,o,maße(o))}}
 GR.haus=o=>{const m=maße(o);return[m.w,m.d]};
 const pl=HAUS.platte;HAUS.platte=(t,o)=>{pl(t,{...o,fl:Math.min(4,o.fl||4),w:Math.min(12,o.w||12)});for(const[x,c,gx,gw,gh,gy]of o.grafs||[]){const m=new T.Mesh(new T.PlaneGeometry(gw,gh),spray(x,gw,gh,c));m.position.set(gx,gy,(o.d||6)/2+.13);t.o.push(m)}};GR.platte=o=>[Math.min(12,o.w||12),o.d||6];
 // Geschlossener Rasthof
@@ -82,4 +84,5 @@ D('briefkaesten',0,t=>{for(let i=0;i<12;i++){B(t,box(.3,.24,.1,-.8+(i%6)*.32,1.1
 D('teppichbunt',0,(t,o)=>{const w=o.w||2.6,d=o.d||1.7,c=o.c||'#7a3f34';B(t,box(w,.02,d,0,.013,0),c,.06);B(t,box(w-.24,.022,d-.24,0,.014,0),dunkel(c,1.35),.06);B(t,box(w-.5,.024,d-.5,0,.015,0),c,.08);for(let i=0;i<5;i++)B(t,box(.18,.026,.18,-w/2+.5+i*(w-1)/4,.016,0,.785),'#c9a86a',.08)});
 D('globus',0,(t,o)=>{const y=o.y0||.78;t.add('welt',P(new T.IcosahedronGeometry(.14,2).translate(0,y+.24,0),'#5a8a94',.12));B(t,zyl(.08,.1,.05,9,0,y+.03,0),'#4a3426')});
 D('ofenrohr',0,t=>B(t,zyl(.09,.09,1.2,8,0,2.4,0),'#2c2a28'));
-D('schmutzwaesche',0,t=>{for(let i=0;i<6;i++)t.add('welt',P(new T.IcosahedronGeometry(rr(.1,.17),1).scale(1,.35,1).translate(rr(-.25,.25),.05,rr(-.2,.2)),pickS(['#6a7a8a','#a89a80','#7a5a4a','#c9c4b8']),.1))});
+D('schmutzwaesche',0,()=>{});
+

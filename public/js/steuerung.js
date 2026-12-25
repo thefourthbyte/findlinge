@@ -16,17 +16,17 @@ export function steuerung({frei,tipp,tu,menü,karte,runter,hoch}){
  const bewege=(x,y)=>{let dx=x-fin.x,dy=y-fin.y;const d=Math.hypot(dx,dy);if(d>8)fin.zieht=1;if(!fin.zieht)return;const m=Math.min(1,d/R);if(d>R){ // Mittelpunkt wandert mit, damit der Daumen nie am Anschlag klebt
    if(d>R*1.35&&art()!=3){const u=d-R*1.35;fin.x+=dx/d*u;fin.y+=dy/d*u;st.style.left=fin.x+'px';st.style.top=fin.y+'px'}dx*=R/d;dy*=R/d}
   STICK.an=m>.16;STICK.x=dx/R;STICK.z=dy/R;kn.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;st.classList.toggle('ren',m>.93)};
- sc.addEventListener('pointerdown',e=>{if(!frei()||fin||e.target.closest('#hinw,#ecke,#pad,.op,#txt'))return;const[x,y,r]=lage(e),a=art();
+ sc.addEventListener('pointerdown',e=>{if(!frei()||fin||e.target.closest('#hinw,#ecke,#weg,#pad button,#kreuz,.op,#txt'))return;const[x,y,r]=lage(e),a=art();
   fin={id:e.pointerId,x,y,x0:x,y0:y,t:performance.now(),cx:e.clientX,cy:e.clientY};
   if(a==1){tipp(x,y,r,false);fin.wdh=setInterval(()=>{if(fin&&frei()&&performance.now()-fin.t>260)tipp(fin.mx??x,fin.my??y,r,true)},160);return}
-  if(a==2){fin=null;return}
+  if(a==2){fin.nurtipp=1;return}
   if(a==3){const[X,Y]=[parseFloat(st.style.left),parseFloat(st.style.top)];fin.x=X;fin.y=Y;if(Math.hypot(x-X,y-Y)>90){fin.nurtipp=1}else{fin.zieht=1;bewege(x,y)}return}
   if(a==4&&r.width>r.height&&x>r.width*.62)fin.nurtipp=1;else zeig(x,y)});
  addEventListener('pointermove',e=>{if(!fin||e.pointerId!=fin.id)return;const[x,y]=lage(e);if(art()==1){fin.mx=x;fin.my=y;return}if(!fin.nurtipp)bewege(x,y)});
- const ende=e=>{if(!fin||e.pointerId!=fin.id)return;const f=fin,[x,y,r]=lage(e);clearInterval(f.wdh);if(art()==1&&performance.now()-f.t>420){PFAD.length=0;PFAD.dann=null}los();if(e.type=='pointerup'&&art()!=1&&!f.zieht&&performance.now()-f.t<300&&frei())tipp(x,y,r,false,true)};
+ const ende=e=>{if(!fin||e.pointerId!=fin.id)return;const f=fin,[x,y,r]=lage(e);clearInterval(f.wdh);if(art()==1&&performance.now()-f.t>420){PFAD.length=0;PFAD.dann=null}los();if(e.type=='pointerup'&&art()!=1&&!f.zieht&&performance.now()-f.t<300&&frei()&&(art()!=2||Math.hypot(x-f.x0,y-f.y0)<18))tipp(x,y,r,false,art()!=2)};
  for(const n of['pointerup','pointercancel'])addEventListener(n,ende);
  $('hinw').addEventListener('click',e=>{e.stopPropagation();tu()});$('zuk').addEventListener('click',karte);$('zum').addEventListener('click',menü);
- const stell=()=>{const ap=document.getElementById('app');ap.style.setProperty('--H',ap.clientHeight+'px');ap.style.setProperty('--B',ap.clientWidth+'px');document.body.dataset.steuer=art();document.body.classList.toggle('quer',(art()==4||art()==2)&&document.getElementById('app').clientWidth<document.getElementById('app').clientHeight);if(art()==3){zeig(sc.clientWidth-84,sc.clientHeight-92)}else if(!fin)st.hidden=true};stell();addEventListener('resize',stell);
+ const stell=()=>{window.LAGE();document.body.dataset.steuer=art();if(art()==3){zeig(sc.clientWidth-84,sc.clientHeight-92)}else if(!fin)st.hidden=true};stell();addEventListener('resize',stell);
  // Verdeckt ein Gespräch die Steuerung, tritt sie zurück
  return{stell,dialog(an){if(document.body.classList.contains('dialog')!=an){document.body.classList.toggle('dialog',an);if(an&&fin){clearInterval(fin.wdh);los()}}}}}
 // Kürzester Weg auf halbem Raster
