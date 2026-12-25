@@ -105,3 +105,6 @@ body.quer #app{max-width:none;width:100%;display:block}
 /* Vorspann: gemaltes Auge über allem, bis es sich öffnet */
 #vor,#vorg{position:absolute;inset:0;width:100%;height:100%;z-index:8}#vorg{background:#0a0e12 url(bild/auge.webp) center/cover;animation:vorauf 1.2s both}#vor{opacity:0;transition:opacity .4s}#vor.da{opacity:1}@keyframes vorauf{from{opacity:.0}to{opacity:1}}
 #vorh{position:absolute;z-index:9;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 9%);text-align:center;font-size:21px;letter-spacing:.02em;color:#f0e2c8;text-shadow:0 1px 10px #000,0 0 3px #000;opacity:0;transition:opacity .5s;pointer-events:none}#vorh.da{opacity:.92;animation:vorhauch 2.6s ease-in-out infinite}@keyframes vorhauch{50%{opacity:.45}}
+
+/* In Szenen keine Anzeigen. Kraft und Geld nur, wenn sie sich gerade ändern oder eine Antwort davon handelt */
+#h1,#h2 .kr,#h2 .ge{transition:opacity .3s}#h2 .kr i b{transition:width .9s}.dialog #h1,.dialog:not(.w-kraft) #hud:not(.zk) .kr,.dialog:not(.w-geld) #hud:not(.zg) .ge{opacity:0}

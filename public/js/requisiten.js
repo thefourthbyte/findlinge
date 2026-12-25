@@ -1,5 +1,5 @@
 // Requisiten für ausgespielte Szenen: kleine Gegenstände, die im Gespräch gezeigt, getragen oder hingelegt werden
-import {T,halo} from './kern.js';import {REQ2} from './szenendinge.js';
+import {T,halo,mergeGeometries} from './kern.js';import {REQ2} from './szenendinge.js';import {REQ3} from './kleinzeug.js';
 const m=(c,r=.8,x={})=>new T.MeshStandardMaterial({color:c,roughness:r,...x});
 const b=(g,w,h,d,c,x=0,y=0,z=0,r=.8,k={})=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),m(c,r,k));q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;g.add(q);return q};
 const z=(g,r1,r2,h,c,x=0,y=0,zz=0,r=.6,k={})=>{const q=new T.Mesh(new T.CylinderGeometry(r1,r2,h,16),m(c,r,k));q.position.set(x,y,zz);q.castShadow=true;g.add(q);return q};
@@ -69,5 +69,7 @@ export const REQ={
  heu(g){for(let i=0;i<4;i++){const q=b(g,.95,.42,.55,i%2?'#b89a54':'#a98b48',(i%2)*1.0-.5,.21+(i>1?.42:0),(i%3)*.1,.98);q.rotation.y=Math.sin(i*4)*.12}},
  schranke(g){b(g,.16,1.1,.16,'#c9ccc8',-1.9,.55,0,.6);for(let i=0;i<8;i++)b(g,.48,.09,.05,i%2?'#e6e2d8':'#a3201c',-1.6+i*.48,1.02,0,.5)}
 };
-Object.assign(REQ,REQ2);
-export const requisit=(n,o={})=>{const g=new T.Group();if(REQ[n])REQ[n](g,o);else console.error('Requisit fehlt',n);if(o.s)g.scale.setScalar(o.s);return g};
+Object.assign(REQ,REQ3,REQ2);
+export const requisit=(n,o={})=>{const g=new T.Group();if(REQ[n])REQ[n](g,o);else console.error('Requisit fehlt',n);bündeln(g);if(o.s)g.scale.setScalar(o.s);return g};
+// Viele kleine Teile desselben Materials werden zu einem zusammengefasst, das spart Zeichenaufwand
+function bündeln(g){const L=[];g.traverse(q=>{if(q.isMesh&&!q.isSkinnedMesh&&!q.isInstancedMesh&&!q.material.map&&!Object.hasOwn(q,'onBeforeRender')&&q.material.isMeshStandardMaterial)L.push(q)});if(L.length<9)return;g.updateMatrixWorld(true);const G=new Map();for(const q of L){const k=q.material,s=[k.type,k.color.getHex(),k.roughness,k.metalness,k.transparent?k.opacity:1,k.side,k.vertexColors,k.emissive?.getHex(),k.emissiveIntensity,k.depthWrite,k.polygonOffset,k.clearcoat||0,q.castShadow,q.receiveShadow].join();if(!G.has(s))G.set(s,[]);G.get(s).push(q)}for(const A of G.values()){if(A.length<2)continue;const H=A.map(q=>{let h=q.geometry.index?q.geometry.toNonIndexed():q.geometry.clone();for(const a of Object.keys(h.attributes))if(!['position','normal',...(q.material.vertexColors?['color']:[])].includes(a))h.deleteAttribute(a);return h.applyMatrix4(q.matrixWorld)}),M=mergeGeometries(H);if(!M)continue;const n=new T.Mesh(M,A[0].material);n.castShadow=A[0].castShadow;n.receiveShadow=A[0].receiveShadow;for(const q of A)q.removeFromParent();g.add(n)}}

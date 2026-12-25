@@ -121,6 +121,9 @@ export class Ort{
  stand(x,z,r,v=1.35,h=-1.35,b=.75){const s=Math.sin(r),c=Math.cos(r),p=(l,q)=>this.hoch(x+s*l+c*q,z+c*l-s*q),A=p(v,b),B=p(v,-b),C=p(h,b),D=p(h,-b),nx=-Math.atan2((A+B-C-D)/2,v-h),nz=Math.atan2((A+C-B-D)/2,2*b),m=(l,q)=>-l*Math.tan(nx)+q*Math.tan(nz);return{nx,nz,y:Math.max(A-m(v,b),B-m(v,-b),C-m(h,b),D-m(h,-b))+.02}}
  y(x,z){return this.aufSteg(x,z)?.17:this.hoch(x,z)}
  frei(x,z){const i=Math.floor(x*2),j=Math.floor(z*2);return i>=0&&j>=0&&i<this.W*2&&j<this.H*2&&!this.bl[j*this.W*2+i]}
+ // Sperrt genau die gedrehte Grundfläche eines Autos und merkt sich, was vorher frei war
+ sperrAuto(x,z,r,art){const l=/lkw|laster|leichen/.test(art||'')?3.3:2.2,b=/lkw|laster|leichen/.test(art||'')?1.15:.9,c=Math.cos(r),s=Math.sin(r),L=[];for(let j=Math.floor((z-l)*2)-1;j<=(z+l)*2+1;j++)for(let i=Math.floor((x-l)*2)-1;i<=(x+l)*2+1;i++){if(i<0||j<0||i>=this.W*2||j>=this.H*2)continue;const dx=i/2+.25-x,dz=j/2+.25-z,q=Math.abs(dx*c-dz*s),v=Math.abs(dx*s+dz*c);if(q<b+.12&&v<l+.12){const k=j*this.W*2+i;if(!this.bl[k]){this.bl[k]=1;L.push(k)}}}return L}
+ sperrFrei(L){for(const k of L||[])this.bl[k]=0}
  geht(x,z,r=.24,wer){for(const[a,b]of[[r,r],[-r,r],[r,-r],[-r,-r]])if(!this.frei(x+a,z+b))return false;for(const f of this.fig)if(f!==wer&&f.fest&&Math.hypot(f.x-x,f.z-z)<(f.rad||.55)&&Math.hypot(f.x-x,f.z-z)<Math.hypot(f.x-(wer?.x??x),f.z-(wer?.z??z)))return false;return true}
  gelände(t){const{W,H,d}=this,RA=11,nx=Math.round((W+RA*2)/.5),nz=Math.round((H+RA*2)/.5),g=new T.PlaneGeometry(W+RA*2,H+RA*2,nx,nz);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i)+W/2,z=p.getZ(i)+H/2;const a=this.art(x,z),j=a=='strasse'||a=='platz'?.03:.16;x+=(hh(i,3)-.5)*j;z+=(hh(i,4)-.5)*j;p.setXYZ(i,x,this.hoch(x,z),z)}
   const m=mesh(boden(g,this,d),M.boden);m.castShadow=false;this.S.add(m);

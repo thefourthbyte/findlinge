@@ -34,6 +34,7 @@ Der Speicher (Durable Object mit SQLite) entsteht beim ersten Deploy von selbst.
 | `public/js/steuerung.js` | Steuerung |
 | `public/js/tieroptik.js` | Oberfläche der Tiere: Fell, Licht |
 | `public/js/menschen.js`, `wesen.js` | 3D-Modelle, vollständig aus Code |
+| `public/js/gangdaten.js`, `kleinzeug.js` | Bewegungsdaten für den Gang je Tempo; Gegenstände für Hand und Nahaufnahme |
 | `public/js/ton.js` | Filmmusik, die sich beim Spielen komponiert |
 | `public/js/haupt.js` | Steuerung, Kamera, Tagesablauf, Menüs |
 | `public/js/stand.js` | Spielstand, lokal und in der Wolke |
