@@ -16,19 +16,19 @@ const knit=(x,z,s=1)=>(Math.sin(x*23+z*11+s)*Math.sin(z*17-x*7+s*2)+.6*Math.sin(
 export function schattenbild(R3,wer='falkP'){const m=mensch(LEUTE[wer]),S=new T.Scene(),u=m.userData;S.background=new T.Color('#fff');u.trägt=1;S.add(m);for(let i=0;i<50;i++)u.tick(i*.04,0);S.overrideMaterial=new T.MeshBasicMaterial({color:'#000',side:T.DoubleSide});
  const b=new T.Group();REQ2.bündel(b,{kurz:1});b.position.set(0,1.2,.3);b.rotation.y=.1;m.add(b);m.rotation.y=.5;m.rotation.x=.05;m.position.x=-.16;m.position.y=-.11;
  const K=new T.OrthographicCamera(-.56,.56,2.0,.88,.1,10);K.position.set(0,0,5);K.updateMatrixWorld();const rt=new T.WebGLRenderTarget(384,384,{samples:4}),alt=R3.getRenderTarget(),sa=R3.shadowMap.autoUpdate;R3.shadowMap.autoUpdate=false;const tm=R3.toneMapping;R3.toneMapping=T.NoToneMapping;R3.setRenderTarget(rt);R3.render(S,K);R3.setRenderTarget(alt);R3.toneMapping=tm;R3.shadowMap.autoUpdate=sa;
- const M=new T.ShaderMaterial({uniforms:{b:{value:rt.texture},t:{value:0},k:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`precision highp float;uniform sampler2D b;uniform float t,k;varying vec2 v;
+ const M=new T.ShaderMaterial({uniforms:{b:{value:rt.texture},t:{value:0},k:{value:0},e:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`precision highp float;uniform sampler2D b;uniform float t,k,e;varying vec2 v;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-float mk(vec2 p){p=(p-vec2(.5,.45))/(1.+.05*k)+vec2(.5,.45)-vec2(.0,-.012*k);p.x+=.004*sin(t*.7);if(p.x<0.||p.x>1.||p.y>1.)return 0.;p.y=max(p.y,0.);return 1.-texture2D(b,p).r;}
-void main(){vec2 u=v,q=u+.006*vec2(n(u*26.)-.5,n(u*26.+9.)-.5);float s=0.,w=0.;for(int i=0;i<24;i++){float a=float(i)*2.39996,r=sqrt(float(i)+.5)*.0036;float g=exp(-float(i)*.06);s+=mk(q+vec2(cos(a),sin(a))*r)*g;w+=g;}s/=w;
+float mk(vec2 p){p=(p-vec2(.5,.45))/(1.+.05*k)+vec2(.5,.45)-vec2(.0,-.012*k);p.x+=.007*sin(t*.7)+.004*sin(t*1.9);p.y+=.004*sin(t*1.1);if(p.x<0.||p.x>1.||p.y>1.)return 0.;p.y=max(p.y,0.);return 1.-texture2D(b,p).r;}
+void main(){vec2 u=v,q=u+.022*vec2(n(u*17.+vec2(0.,t*.05))-.5,n(u*15.+9.)-.5);float s=0.,w=0.;for(int i=0;i<44;i++){float a=float(i)*2.39996,r=sqrt(float(i)+.5)*.0118;float g=exp(-float(i)*.045);s+=mk(q+vec2(cos(a),sin(a))*r)*g;w+=g;}s/=w;
  float la=exp(-6.5*length((u-vec2(.77,.74))*vec2(1.,.85)));vec3 c=mix(vec3(.012,.022,.038),vec3(.03,.05,.078),u.y+.25*n(u*vec2(3.,2.)+t*.03));
  float st=0.;st=max(st,smoothstep(.035,.02,abs(u.x-.1-.02*n(vec2(u.y*5.,1.)))));st=max(st,smoothstep(.022,.012,abs(u.x-.93-.02*n(vec2(u.y*6.,4.)))));c*=1.-.5*st;c+=vec3(.95,.6,.28)*la*.55+vec3(.4,.3,.18)*exp(-2.6*length(u-vec2(.77,.74)))*.2;
- float rand=smoothstep(.05,.45,s)*(1.-smoothstep(.45,.95,s));vec3 f=vec3(.004,.006,.009)+vec3(.012,.012,.012)*u.y;c=mix(c,f,smoothstep(.12,.8,s)*.97);c+=vec3(.75,.5,.27)*rand*.07*smoothstep(.2,.8,u.x);
- float ha=exp(-70.*dot(u-vec2(.42,.7),u-vec2(.42,.7)))*(.32+.2*sin(t*1.7));c=mix(c,vec3(.09,.11,.13),ha*.6);
+ s*=e*(.92+.08*n(u*5.+t*.1));vec3 f=vec3(.006,.009,.013)+vec3(.012,.014,.017)*u.y;c=mix(c,f,smoothstep(.02,1.02,s)*.86);c+=vec3(.75,.5,.27)*s*(1.-s)*.05*smoothstep(.2,.9,u.x);
+ float ha=exp(-70.*dot(u-vec2(.42,.7),u-vec2(.42,.7)))*(.32+.2*sin(t*1.7))*e;c=mix(c,vec3(.07,.09,.11),ha*.4);
  vec2 g=vec2(u.x*17.,u.y*7.+floor(u.x*17.)*.37+t*.02*h(vec2(floor(u.x*17.),3.)));vec2 z=fract(g)-.5;float d=h(floor(g));float tr=smoothstep(.17,.05,length(z*vec2(.55,1.3)-vec2((d-.5)*.4,0.)))*step(.62,d);c+=vec3(.3,.31,.32)*tr*(.05+la*.5)*smoothstep(-.1,.2,z.y);
  c+=(h(u*700.+t)-.5)*.006;gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
 }`});
- const p=new T.Mesh(new T.PlaneGeometry(1.06,1.11),M);p.userData.t0=0;p.onBeforeRender=()=>{const t=performance.now()/1000;p.userData.t0||=t;const e=t-p.userData.t0,z=e%7.5;M.uniforms.t.value=e;M.uniforms.k.value=e<30?Math.max(0,Math.sin(Math.min(1,Math.max(0,(z-.1)/.22))*PI))+Math.max(0,Math.sin(Math.min(1,Math.max(0,(z-.5)/.22))*PI)):0};return p}
+ const p=new T.Mesh(new T.PlaneGeometry(1.06,1.11),M);p.userData.da=M.uniforms.e;p.userData.k0=-9;p.userData.klopf=()=>p.userData.k0=performance.now()/1000;p.onBeforeRender=()=>{const t=performance.now()/1000,z=t-p.userData.k0;M.uniforms.t.value=t%600;M.uniforms.k.value=z<1?[0,.22,.42].reduce((s,a)=>s+Math.max(0,Math.sin(Math.min(1,Math.max(0,(z-a)/.2))*PI)),0):0};return p}
 // ---------- Jacke, aufgeschlagen auf dem Tisch. Innen gestepptes Futter, Ärmel, Kragen, Reißverschluss ----------
 const AU='#46535c',FU='#4a3a33';
 const uebertisch=(x,y,z,k=.405)=>{if(z<=k)return[x,y,z];const d=z-k,r=.018;return[x,y-Math.max(0,d-r)-Math.min(d,r)*.4,k+Math.min(d,r)+.012*Math.sin(x*21)*Math.min(1,d*9)]};

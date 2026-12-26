@@ -6,7 +6,7 @@ const um=(n,f,r=1.9,a0=.6)=>{for(let i=0;i<n;i++){const a=a0+i*(5.1/n);f(i,p(Mat
 A('Ein Laster ohne Firmenschild. Der Fahrer steigt',()=>SP.trägt('maik','schale'));
 A('Er rückt ein Stück, ohne',()=>SP.ganz('ich','maik'));
 A('Er hebt einen Harzigel',()=>{const q=p(1.3,1.1);SP.trägt('maik');leg('decke','decke',q);tier('igel','harzigel',q,{y:.04,liegt:1,laune:'müde',s:.8});SP.dreh('maik','igel');SP.dreh('ich','igel');schau('igel',{bleib:1})});
-A('Du arbeitest im Licht der Fahrerkabine',()=>{const q=fig('igel')||{x:0,z:0};leg('koffer','koffer',[q.x+.75,q.z+.35],{r:-.6});steh('ich',2);schau('igel',{d:2.6,h:1.1,halt:1})});
+A('Du arbeitest im Licht der Fahrerkabine',()=>{const q=fig('igel')||{x:0,z:0};leg('koffer','koffer',[q.x+.75,q.z+.35],{r:-.6});steh('ich');H.heran('igel');steh('ich',2);{const g=H.fz('igel');SP.zeig([g[0],g[1],.62],{d:3.1,h:.75,w:H.sw,halt:1})}});
 A('Er freut sich so, dass er den Zollstock',()=>{steh('ich');SP.liegt('igel',0);SP.laune('igel','ruhig');SP.ganz('maik','igel')});
 A('Er klappt das Fahrtenbuch',()=>{SP.trägt('maik','heft');schau('maik',{d:1.5})});
 A('Mira hat die Ergebnisse auf die',()=>{SP.trägt('mira','brief');schau('mira',{d:1.7})});
@@ -54,7 +54,7 @@ A('Hinter dem Zaun steht Reiß',()=>{const f=fig('reissN');if(f){for(let i=0;i<6
 A('Jemand am Grill fragt',()=>{const g=H.req('gr');if(g){mann('gm','mann1',[g.position.x-.2,g.position.z-.75],.2);schau('gm',{d:2.6})}});
 A('Es dauert keine fünf Minuten',()=>{for(let i=0;i<6;i++){const f=fig('kh'+i);if(f)SP.hin('kh'+i,37.4+(i%2),15.8+i,{v:4.2,kam:0})}for(let i=0;i<10;i++){const f=fig('sk'+i);if(f)SP.hin('sk'+i,f.x+6,f.z+(i%3-1),{v:4.6,kam:0})}SP.zeig([38,19,1],{d:7,w:-1.2,h:2.2})});
 A('Danach liegt das Banner auf',()=>{for(let i=0;i<10;i++)SP.raus('sk'+i);SP.raus('gm');const b=H.req('bn');if(b){b.rotation.set(-1.5,0,.5);b.position.y=.1;b.position.z=19.8}SP.zeig([41,18.6,.3],{d:4.6,w:-1.2,h:2})});
-A('Du setzt dich auf den Asphalt',()=>{const h=fig('kh0');if(h){H.setz('ich',h.x+1.6,h.z+.9);SP.dreh('ich','kh0');SP.dreh('kh0','ich')}steh('ich',2);SP.ganz('ich','kh0')});
+A('Du setzt dich auf den Asphalt',()=>{const h=fig('kh0');if(h){H.setz('ich',h.x+1.6,h.z+.9);H.heran('kh0',.62);SP.dreh('kh0','ich')}steh('ich',2);if(h)SP.zeig([h.x,h.z,.75],{d:3.6,w:H.sw,h:.7,halt:1})});
 A('Nach zehn Minuten liegen alle',()=>{for(let i=0;i<6;i++)SP.liegt('kh'+i,1);SP.zeig('kh1',{d:4.4,h:1.5});for(let i=0;i<3;i++)leg('bw'+i,'teller',p(.8+i*.3,.6))});
 A('Vor der Kirche steht ein Leichenwagen',()=>{SP.zeig([4.2,17.2,.9],{d:6.4,w:.45,h:1.2,halt:0})});
 A('Im Sarg liegen zwei Moosrehe',()=>{leg('sg','sarg',[1.2,19.4],{r:1.57});const L=[['moosreh',2.7,20.2],['moosreh',3.6,20.7],['findel',.6,20.6],['drahtmarder',1.6,20.7],['kettenhund',5.1,20.3]];L.forEach(([a,x,z],i)=>tier('sa'+i,a,[x,z],{s:i<2?.8:1,r:.3-i*.2}));SP.zeig([2.9,20.2,.6],{d:4.6,w:.2,h:1.3})});
@@ -94,13 +94,18 @@ A('Nach sieben Minuten kommt Juna',()=>{const f=fig('juna');if(f){steh('juna',1)
 A('Es ist dickes Papier. Man muss',()=>{SP.trägt('ich','brief');schau('ich',{d:1.8})});
 // ---- Hauptgeschichte ----
 A('Soljanka. Zum ersten Mal',()=>{tisch('sj','klapptisch',p(.85,.2),[['schale',0,0],['bier',.35,.05]],H.ich().r,'#7a5a3e');schau(H.auf('sj'),{d:1.2})});
-A('Du nähst mit klammen Fingern',()=>{const q=p(1,.8);leg('koffer','koffer',q,{r:.5});SP.trägt('ich','spritze');SP.ganz('ich','jens')});
+A('Du nähst mit klammen Fingern',()=>H.hand('naht',7));
+A('Du arbeitest. Falk redet',()=>H.hand('besteck'));
+A('Dazu Krallen, Zecken',()=>H.hand('besteck'));
+A('Ein Tropfen aus der Ampulle',()=>H.hand('mikroskop'));
+A('Der Rest ist Kochsalzlösung',()=>H.hand('mikroskop'));
+A('Auf dem Objektträger klebt',()=>H.hand('mikroskop'));
 A('Eine Flechtwölfin. Die Flechten',()=>{const f=fig('wolfn');if(f){tier('welpe','flechtwolf',[f.x+.8,f.z+.35],{s:.42,liegt:2});schau('wolfn',{d:3.2,h:1})}});
 A('Am linken Hinterlauf eine Einstichstelle',()=>schau('wolfn',{d:1.9}));
 A('Die Wölfin stellt sich vor das Junge',()=>{const f=fig('welpe');SP.ganz('ich','wolfn')});
-A('Sie legt sich hin. Du darfst',()=>{SP.liegt('wolfn',1);steh('ich',2);SP.ganz('ich','wolfn')});
+A('Sie legt sich hin. Du darfst',()=>{SP.liegt('wolfn',1);H.heran('wolfn');steh('ich',2);SP.zeig('wolfn',{d:3.3,h:.9,w:H.sw,halt:0})});
 A('Sie nimmt das Junge im Nacken',()=>{SP.liegt('wolfn',0);steh('ich');SP.raus('welpe');schau('wolfn',{d:3})});
-A('Eine Spritze. Sie wehrt',()=>{SP.trägt('ich','spritze');SP.liegt('wolfn',1);SP.ganz('ich','wolfn')});
+A('Eine Spritze. Sie wehrt',()=>{SP.liegt('wolfn',1);H.hand('besteck')});
 A('Sie liegt im Farn',()=>{SP.liegt('wolfn',1);SP.laune('wolfn','schmerz');schau('wolfn',{d:2.6})});
 A('Zwei Stunden Tropf',()=>schau('mira',{d:2}));
 A('Ich habe eine Karte gemacht',()=>{});
@@ -135,7 +140,7 @@ A('Auf dem Tisch liegt das Protokoll',()=>{tisch('fb','klapptisch',p(1,.6),[['ak
 A('Papier brennt schnell',()=>{const q=p(1,.4);leg('fe','feuer',q,{s:.32,l:6});SP.zeig([q[0],q[1],.5],{d:2.4,h:.8})});
 A('Falk setzt sich auf den Boden',()=>{steh('falk',2);SP.ganz('ich','falk')});
 A('Ein Tank reißt. Falk',()=>{steh('falk',2);schau('falk',{d:2.6,h:1})});
-A('Deine Hände wissen, was',()=>{const f=fig('falk');if(f){H.setz('ich',f.x+.85,f.z+.35);SP.dreh('ich','falk');leg('koffer','koffer',[f.x+.7,f.z+1.1],{r:.6})}steh('falk',2);steh('ich',2);SP.ganz('ich','falk')});
+A('Deine Hände wissen, was',()=>{const f=fig('falk');if(f){H.setz('ich',f.x+.85,f.z+.35);SP.dreh('ich','falk');leg('koffer','koffer',[f.x+.7,f.z+1.1],{r:.6})}steh('falk',2);steh('ich',2);H.hand('verband')});
 A('Robin rückt wortlos auf dem Stuhl',()=>{const f=fig('robin')||0;steh('robin',1);SP.ganz('ich','robin')});
 // ---- Nebengeschichten ----
 A('Ein altes Foto. Vierzehn Bergleute',()=>{SP.trägt('ich','foto');schau('ich',{d:1.5})});
@@ -148,7 +153,7 @@ A('In der Kiste: Papierrollen',()=>{const q=p(.9,-.7);leg('pr','papierrolle',q,{
 A('Mira rollt das Papier auf dem Flur',()=>{const f=H.ich();leg('pr','papierrolle',p(1,.2),{r:1.57});SP.zeig(H.wo('pr'),{d:3.4,h:2})});
 A('Sie kriecht auf den Knien',()=>{const q=H.wo('pr');if(q){H.setz('mira',q[0]+.6,q[1]-.55);steh('mira',2);schau('mira',{d:2.6,h:1.2})}});
 A('Ein Pfleger steigt mit einem großen',()=>{steh('mira');SP.zeig('pf',{d:3})});
-A('In der Tür steht ein alter Mann mit Hut',()=>{const q=[7,8.6];mann('ptür','alter',p(2.6,2),0);SP.dreh('ptür','gabi');schau('ptür',{d:2.8})});
+A('In der Tür steht ein alter Mann mit Hut',()=>{const q=H.türauf();mann('ptür','alter',q||p(2.6,2),Math.PI);if(q)SP.zeig([q[0]+.05,q[1]-.4,1.22],{d:3.1,w:Math.PI-.5,h:.28,halt:1});else{SP.dreh('ptür','gabi');schau('ptür',{d:2.8})}});
 A('Gabi nimmt das Foto von der Wand',()=>{SP.trägt('gabi','foto');schau('gabi',{d:1.6})});
 A('Auf dem Tisch liegt der Brief. Er ist zerrissen',()=>{if(S().ort=='yildiz'){leg('yb','brief',[3.1,3.5],{y:.83,r:.4});SP.zeig([3.1,3.55,.85],{d:1.5,w:.5,h:.8,halt:1});return}tisch('yb','klapptisch',p(1.1,.7),[['brief',0,0],['becher',.4,.05]]);schau(H.auf('yb'),{d:1})});
 A('Mehmet geht die letzten Meter',()=>{const y=fig('yildiz');if(y){mann('mehmet','junge',[y.x-3,y.z+.6],1.4);SP.dreh('yildiz','mehmet');SP.hin('mehmet',y.x-.85,y.z+.1,{v:1.1,kam:0});SP.zeig([y.x-1.2,y.z+.3,1],{d:4.6,w:.3,h:.8})}});
@@ -209,11 +214,18 @@ A('Miras Karte an der Wand',()=>{leg('karteL','wandzettel',[8,.42],{y:.5});SP.ze
 A('Das letzte Wort hast du',()=>SP.zeig('ich',{d:2.5,w:Math.PI-.3,h:.15,halt:3}));
 A('Leas Zimmer ist gelb gestrichen',()=>{const f=fig('lea');if(f&&S().ort=='lea'){H.setz('lea',2.12,2.2,1.45);f.obj.userData.sitzt=1;f.hy=.1;SP.dreh('ich','lea');SP.zeig([1.9,.9,1.35],{d:4.2,w:.5,h:.9,halt:3})}});
 A('Im Schuppen sitzt ein Findel',()=>{const q=S().ort=='lea'?[7.5,5.75]:p(1.5,.4);tier('mo','findel',q,{laune:'müde',r:-.8});SP.zeig('mo',{d:1.7,w:-.75,h:.5,halt:1})});
-A('Im Flur steht Krahl. Er hat alles',()=>{mann('krahl','krahl',S().ort=='lea'?[4.7,6]:p(1.8,-.6),S().ort=='lea'?3.6:undefined);SP.zeig('krahl',{d:2.2,w:S().ort=='lea'?2.7:undefined,halt:0})});
+A('Im Flur steht Krahl. Er hat alles',()=>{const q=S().ort=='lea'&&H.türauf(.3);mann('krahl','krahl',q||p(1.8,-.6),q?Math.PI:undefined);if(q)SP.zeig([q[0]+.05,q[1]-.5,1.3],{d:2.6,w:Math.PI-.5,h:.2,halt:0});else SP.zeig('krahl',{d:2.2,halt:0})});
 A('Moritz klettert auf das Bett',()=>{if(S().ort=='lea'){tier('mo','findel',[1.45,1.5],{y:.56,laune:'ruhig',liegt:1,s:.8,r:.9});SP.dreh('lea','mo');SP.zeig('mo',{d:2.2,w:1.6,h:1,halt:1})}else{leg('bt','decke',p(1.3,.6),{y:.02});tier('mo','findel',H.wo('bt'),{y:.05,laune:'ruhig'});schau('mo')}});
-A('Ein Moosreh. Es liegt da',()=>{tier('fu','moosreh',p(1.1,.3),{liegt:2,laune:'schlaf'});steh('ich',2);schau('fu',{d:2.2,h:1.1,bleib:0})});
+const amTür=(id,vor)=>{const q=H.türauf();if(!q)return SP.ganz('ich',id);H.setz('ich',...H.tp(.03,.42),Math.PI);H.setz(id,...H.tp(.42,1.35),-.35);SP.dreh('ich',id);H.tkam({z:.85,d:3.7,w:Math.PI-.75})};
+A('Juna macht auf, bevor',()=>amTür('juna'));
+A('Robin macht auf. Hinter',()=>amTür('robin'));
+A('Damit kann er nichts anfangen',()=>{const q=H.türauf();if(!q)return SP.ganz('ich','krahl');H.setz('ich',...H.tp(.05,.45),0);H.setz('krahl',...H.tp(.5,1.4),-.3);H.tkam({z:.8,d:3.6})});
+A('Frau Seifert liest das Blatt',()=>{const q=H.tp(.38,.66);if(!q)return SP.trägt('apo','brief');H.setz('apo',...q,0);SP.dreh('ich','apo');H.tkam({z:.5,d:3.2})});
+A('Draußen steht der Briefträger',()=>{const q=H.türauf(-.02);mann('btr','buerger2',q||p(1.6,.4),q?Math.PI:undefined);if(q){H.setz('ich',...H.tp(1.2,.8));SP.dreh('ich','btr');H.tkam({d:3.5})}else SP.ganz('ich','btr')});
+A('Kito verlässt vorsichtshalber',()=>{const f=fig('kito');if(f)SP.ab('kito',{ms:10});else SP.ganz('edda')});
+A('Ein Moosreh. Es liegt da',()=>{tier('fu','moosreh',p(1.1,.3),{liegt:2,laune:'schlaf'});H.heran('fu');steh('ich',2);schau('fu',{d:2.9,h:1.0,w:H.sw,bleib:0})});
 A('Ein Drahtmarder, an den Zaun',()=>{tier('fu','drahtmarder',p(1,.2),{liegt:2,y:.55,laune:'schlaf'});leg('zn','lattenzaun',[H.fz('fu')[0],H.fz('fu')[1]-.22]);schau('fu',{d:2.2})});
-A('Ein Nebelunk am Ufer. Der Schnitt',()=>{tier('fu','nebelunk',p(1.1,.3),{liegt:2,laune:'schlaf'});steh('ich',2);schau('fu',{d:2,h:1})});
+A('Ein Nebelunk am Ufer. Der Schnitt',()=>{tier('fu','nebelunk',p(1.1,.3),{liegt:2,laune:'schlaf'});H.heran('fu');steh('ich',2);schau('fu',{d:2.6,h:.95,w:H.sw})});
 A('Im Gras liegt ein Streichholzheft',()=>{const q=p(.9,-.5);leg('sh','umschlag',q,{s:.35});schau([q[0],q[1],.05],{d:.75,h:.5})});
 A('Ein Herr im Tweed',()=>SP.ganz('ich','thaden'));
 A('Im Kofferraum stehen einunddreißig',()=>{leg('gs','gläser',p(1,.3),{n:9});leg('gs2','gläser',p(1.3,.9),{n:6});schau(H.wo('gs'),{d:1.8})});

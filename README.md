@@ -23,6 +23,10 @@ Der Speicher (Durable Object mit SQLite) entsteht beim ersten Deploy von selbst.
 - `js/moebel.js`, `js/strasse.js`: Möbel, Straßenausstattung; `js/szenenbild.js`, `js/requisiten.js`: Szenenbilder zu Gesprächen; `js/wegweiser.js`: Pfeil zum nächsten Ziel
 - `js/fahrzeug.js`: Autos und Lastwagen; `js/fahrten.js`: Dienstwagen und Fahrszenen; `js/laeden.js`: Konsum, Hofladen, Nahkauf
 | `public/js/vorspann.js`, `public/bild/` | Gemalter Vorspann und seine Bilder |
+| `public/js/hand.js`, `public/bild/hand-*.webp` | Gemalte Bilder für Handgriffe: nähen, verbinden, Besteck, Mikroskop |
+| `public/js/blasen.js` | Sprechblasen und Erzählkästen: Form, Platz im Bild, Zeiger zur sprechenden Person |
+| `public/js/haende.js`, `handform.js` | Hände aller Figuren: Form, Gelenke, Griffe um Gegenstände |
+| `public/js/tuer.js` | Türen in Innenräumen |
 | `public/js/regie.js` | Gemeinsame Helfer für Szenen |
 | `public/js/orte.js` | Orte und Innenräume als Beschreibung |
 | `public/js/daten.js` | Wesen, Attacken, Gegenstände |
