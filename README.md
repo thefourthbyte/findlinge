@@ -20,6 +20,7 @@ Der Speicher (Durable Object mit SQLite) entsteht beim ersten Deploy von selbst.
 | `public/js/kapitel.js` | Ermittlung, Kapitel je Seite, Zeit nach dem Landtag |
 | `public/js/neben.js`, `neben2.js` | Nebengeschichten, Fährten, Zusammenleben mit Tieren |
 - `js/szenendinge.js`: Jacke, Koffer, Spritzen, Lampe, Tuch, Schatten am Fenster
+- `js/kabine.js`: kleines Bild der sprechenden Person bei Autofahrten
 - `js/moebel.js`, `js/strasse.js`: Möbel, Straßenausstattung; `js/szenenbild.js`, `js/requisiten.js`: Szenenbilder zu Gesprächen; `js/wegweiser.js`: Pfeil zum nächsten Ziel
 - `js/fahrzeug.js`: Autos und Lastwagen; `js/fahrten.js`: Dienstwagen und Fahrszenen; `js/laeden.js`: Konsum, Hofladen, Nahkauf
 | `public/js/vorspann.js`, `public/bild/` | Gemalter Vorspann und seine Bilder |

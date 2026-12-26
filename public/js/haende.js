@@ -9,7 +9,9 @@ export function handKnochen(r,e,s,X,g){const w=(p)=>[X-s*p[2]*S*g,.887-p[0]*S*g,
 // Haut über die Knochen legen
 export function baueHand(r,mat,o,e,s,X,hs){const Hs=o.handschuh,g=hs*S*(Hs?1.045:1),H=C(o.haut),rot=H.clone().multiply(C('#ffb9a6')).multiplyScalar(1.02),nagel=H.clone().multiplyScalar(1.3).lerp(C('#eec4b4'),.42),dun=H.clone().multiply(C('#a8685a')),m=Hs?F.haut:n,p=new Float32Array(m*3),no=new Float32Array(m*3),c=new Float32Array(m*3),t=C(Hs||'#fff'),si=new Uint16Array(m*4),sw=new Float32Array(m*4),K=['hand',...FN].map(b=>r.k[b+e].i),dick=Hs?.0009:(o.frau?-.0006:o.kind?-.0003:(o.w>1.08?.0006:.0001)),alt=o.traurig||/^#[b-f][0-9a-f][b-f]/i.test(o.haar||'')?.3:0;
  for(let i=0;i<m;i++){const N3=[N[i*3]/127,N[i*3+1]/127,N[i*3+2]/127],v=[0,1,2].map(a=>F.lo[a]+P[i*3+a]*k3+N3[a]*dick/hs);p[i*3]=X-s*v[2]*g;p[i*3+1]=.887-v[0]*g;p[i*3+2]=.01+v[1]*g;no[i*3]=-s*N3[2];no[i*3+1]=-N3[0];no[i*3+2]=N3[1];
-  if(Hs)t.set(Hs).multiplyScalar(1-.4*SCH[i]/255);else if(i<F.haut)t.copy(H).lerp(rot,.62*RO[i]/255).lerp(dun,clamp(SCH[i]/255*(.62+alt),0,.9));else t.copy(nagel);t.toArray(c,i*3);for(let a=0;a<4;a++){si[i*4+a]=K[IX[i*4+a]];sw[i*4+a]=GW[i*4+a]/255}}
+  if(Hs)t.set(Hs).multiplyScalar(1-.4*SCH[i]/255);else if(i<F.haut)t.copy(H).lerp(rot,.62*RO[i]/255).lerp(dun,clamp(SCH[i]/255*(.62+alt),0,.9));else t.copy(nagel);t.toArray(c,i*3);for(let a=0;a<4;a++){si[i*4+a]=K[IX[i*4+a]];sw[i*4+a]=GW[i*4+a]/255}
+  // Was im Ärmel steckt, gehört zum Unterarm: So sticht der Handansatz beim Abwinkeln nicht durch den Bund
+  const q=clamp((.006-v[0])/.026,0,1);if(q>0){for(let a=0;a<4;a++)sw[i*4+a]*=1-q;let a=3;for(let b=0;b<4;b++)if(sw[i*4+b]<=.001){a=b;break}si[i*4+a]=r.k['ell'+e].i;sw[i*4+a]=q}}
  const I=[];for(let i=0;i<TR.length;i+=3){const[a,b,d]=[TR[i],TR[i+1],TR[i+2]];if(Hs&&a>=m)continue;s<0?I.push(a,d,b):I.push(a,b,d)}
  const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(p,3));q.setAttribute('normal',new T.BufferAttribute(no,3));q.setIndex(I);zeug(q,'#fff',{t:Hs?'leder':'haut'});q.attributes.color.array.set(c);q.attributes.normal.array.set(no);r.zuFest(mat,q,si,sw)}
 // ---------- Haltungen ----------
@@ -33,6 +35,8 @@ export function umgreife({c,u,R,h=.2,max=[1.25,1.75,1.0],von=[-.25,-.3,-.15],dau
 const flä=.0128;export const rund=(R,l=.082,neig=.26,o={})=>({c:[l,-.001,flä+R],u:[neig,1,o.t||0],R,...o});
 const merk=new Map(),aus=(k,f)=>{if(!merk.has(k))merk.set(k,f());return merk.get(k)};
 export const GRIFF={
+ // Daumen liegt gestreckt oben auf dem Rohr, am Schalter
+ lampeT:()=>aus('lampeT',()=>umgreife(rund(.0165,.083,.34,{daumen:{vor:.30,max:[.30,.35,.25]}}))),
  lampe:()=>aus('lampe',()=>umgreife(rund(.0165,.083,.34,{daumen:{vor:.62}}))),
  henkel:(R=.009)=>aus('h'+R,()=>{const o=umgreife({c:[.116,-.001,.0150+R],u:[.06,1,0],R,max:[.55,1.75,1.05],von:[-.05,-.2,-.1],daumen:{vor:.62}});o.splice(12,4,.30,.42,.40,.34);return o}),
  rund:R=>aus('r'+R.toFixed(3),()=>umgreife(rund(R,R>.026?.086:.083,R>.026?.16:.24,{daumen:{vor:R>.026?.95:.7}}))),

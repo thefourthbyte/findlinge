@@ -77,14 +77,13 @@ html,body{margin:0;height:100%;background:#0b0e12;color:#e9ecea;font:500 18px/1.
 
 /* Nie hochkant: Rand der App fällt weg, solange gedreht wird */
 body.quer #app{max-width:none;width:100%;display:block}
-#kg small.rz{display:block;color:#b9d3c4;margin-top:1px}
 #h2{display:flex;gap:12px;align-items:center}#h2 .kr{display:inline-flex;gap:6px;align-items:center}#h2 .kr i{display:block;width:54px;height:7px;background:#0008;border:1px solid #ffffff55}#h2 .kr i b{display:block;height:100%;background:#d99a4a}#h2 .kr.wenig i b{background:#d2482f}
 #kampf:not([hidden])~#ecke{display:none!important}
 
 /* Kampf: ein Menü mit allen Möglichkeiten, Zahlen am Ziel, Absicht als Marke */
-#wahl.deck .op small{font-size:14.5px;display:block;margin:1px 0 0}#wahl.deck .op.el::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--el)}#wahl.deck .op em{display:inline-block;font-style:normal;font-size:13.5px;line-height:1;padding:3px 6px;margin-top:3px;background:#2f6a58;color:#eafff6}#wahl.deck .op em.schlecht{background:#5a3030;color:#ffd9d0}
+#wahl.deck .op small{font-size:14.5px;display:block;margin:1px 0 0}#wahl.deck .op.el::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--el)}
 .pl u{text-decoration:none;font-size:13.5px;background:#4a3a5a;color:#f0e6ff;padding:1px 5px;margin-right:5px}
-.pl small.ab{display:inline-block;min-height:0;font-size:16.5px;font-weight:600;padding:3px 9px;margin-top:7px;background:#33454d;color:#eef4f4}.pl small.ab[hidden]{display:none}.pl small.ab.schwer{background:#9c2f1c;color:#fff;animation:puls .8s infinite alternate}.pl small.ab.normal{background:#8a5a1e}.pl small.ab.schnell{background:#7a6a1c}.pl small.ab.deckung{background:#4a5a64}.pl small.ab.zögert,.pl small.ab.ruht{background:#2f6a58}.pl small.ab.stör{background:#5a3f78}@keyframes puls{to{filter:brightness(1.4)}}
+.pl small.ab{display:block;min-height:0;font-size:13.5px;line-height:1.15;font-weight:500;margin-top:5px;color:#dfe5e2}.pl small.ab[hidden]{display:none}
 .zahl{position:absolute;transform:translate(-50%,-50%);font-weight:700;font-size:34px;line-height:1;color:#fff;text-shadow:0 2px 0 #000a,0 0 12px #000c;animation:zahl 1.2s ease-out forwards;text-align:center;white-space:nowrap}.zahl small{display:block;font-size:17px;font-weight:600}.zahl.stark{color:#ffc24a;font-size:42px}.zahl.schwach,.zahl.block{color:#b9c4c6;font-size:26px}.zahl.du{color:#ff8a70}@keyframes zahl{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}14%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}30%{transform:translate(-50%,-70%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-150%)}}
 #kampf #kg{left:auto!important;right:var(--sl)!important}#kampf #km{right:auto!important;left:var(--sl)!important}#kampf .pl{width:min(31%,250px)}
 
@@ -127,8 +126,28 @@ body.quer #app{max-width:none;width:100%;display:block}
 #wahl.viele .liste{gap:9px}#wahl.viele:not(.titelw) .op{font-size:19.5px;padding:7px 16px 9px;min-height:44px}#wahl.viele:not(.titelw) .op small{font-size:15.5px;margin-top:1px}#wahl.eins .liste{left:28%;right:28%}
 #wahl .op svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1;pointer-events:none}#wahl .op svg path{fill:#0b1115ee;stroke:#f2efe6;stroke-width:1.8;stroke-linejoin:round}
 #wahl .op.an svg path{fill:#1f2a30f7;stroke:#ff9f4d;stroke-width:3}#wahl .op.aus svg path{stroke:#f2efe655}#wahl .op.an.aus svg path{stroke:#b98a5e}#wahl .op.aus>span{color:#8b9595}#wahl .op.zur>span,#wahl .op.zur{color:#c3cbcb}#wahl:not(.titelw) .welle{display:none}
-#wahl.deck .liste,#wahl.eng .liste{gap:7px}#wahl.deck .liste{grid-template-columns:repeat(4,minmax(0,1fr))}#wahl.deck:not(.titelw) .op{padding:7px 9px 8px 16px;min-height:62px;font-size:19px;justify-content:flex-start;text-wrap:wrap}#wahl.deck .op em{align-self:flex-start}#wahl.eng:not(.titelw) .op{font-size:19.5px;padding:6px 16px 8px;min-height:44px}#wahl.eng:not(.titelw) .op small{font-size:15.5px;margin:1px 0 0;display:block}
+#wahl.deck .liste,#wahl.eng .liste{gap:7px}#wahl.deck .liste{grid-template-columns:repeat(4,minmax(0,1fr))}#wahl.deck:not(.titelw) .op{padding:7px 9px 8px 16px;min-height:62px;font-size:19px;justify-content:flex-start;text-wrap:wrap}#wahl.eng:not(.titelw) .op{font-size:19.5px;padding:6px 16px 8px;min-height:44px}#wahl.eng:not(.titelw) .op small{font-size:15.5px;margin:1px 0 0;display:block}
 #wahl.deck .op.el::before{left:6px;top:8px;bottom:9px;width:3.5px}
 .wahl.titelw{position:absolute;right:calc(var(--sl) + 4px);bottom:var(--su);pointer-events:auto}
 /* Fragen vor dem Spielstart stehen direkt über den Antworten, der Schriftzug weicht aus */
 #titel{transition:top .35s cubic-bezier(.3,0,.2,1),opacity .3s}.titelan #titel.hoch{top:5%!important}.titelan #titel.leer{opacity:0}
+
+/* Kleinere Fenster: Das Bild soll im Vordergrund stehen */
+#txt,#wahl .frage{font-size:17.5px;line-height:1.24;padding:8px 24px 10px 14px}#wahl .frage{padding-right:16px}
+#wer,#wahl .frage b{font-size:13.5px;margin-bottom:0}
+#txt[data-art="telefon"]{font-size:17px}#txt[data-art="erzählt"],#wahl .frage:not([data-art]){font-size:17px;padding:7px 24px 9px 13px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}#wahl .frage:not([data-art]){padding-right:16px}
+#txt.fertig::after{right:11px;bottom:7px;border-width:4.5px;border-left-width:6.5px}
+#wahl:not(.titelw) .liste{gap:8px}body:not(.titelan) #wahl:not(.titelw):not(.eins) .liste{left:50%;right:auto;width:min(calc(100% - 2*var(--sl) - 8px),700px);transform:translateX(-50%)}
+#wahl:not(.titelw) .op{padding:7px 14px 8px;font-size:17px;min-height:42px}#wahl:not(.titelw) .op small{font-size:13.5px;margin-top:1px}
+#wahl.viele .liste{gap:7px}#wahl.viele:not(.titelw) .op{font-size:16px;padding:5px 13px 6px;min-height:38px}#wahl.viele:not(.titelw) .op small{font-size:13px;margin-top:0}#wahl.eins .liste{left:33%;right:33%}
+#wahl.eng .liste{gap:6px;grid-template-columns:repeat(4,minmax(0,1fr));left:50%;right:auto;width:min(calc(100% - 2*var(--sl) - 8px),640px);transform:translateX(-50%)}#wahl.eng:not(.titelw) .op{font-size:15.5px;line-height:1.08;padding:4px 10px 5px 12px;min-height:40px}#wahl.eng:not(.titelw) .op small{font-size:12px;line-height:1.1;margin:1px 0 0}
+.wahl.titelw{width:min(40%,290px);padding:9px}.wahl.titelw .op{font-size:20px;padding:7px 12px}
+/* Kampf: schmale Tafeln oben, zwei flache Reihen unten */
+#kampf .pl{width:min(23%,186px);padding:5px 10px 7px}#kampf .pl .n{font-size:15px}.pl .bar{height:4px;margin-top:4px}.pl .bar.ruhe{height:3px;margin-top:3px}.puste{gap:2px;margin-top:4px}.puste i{height:3px}.pl u{font-size:11.5px;padding:0 4px;margin-right:4px}
+#wahl.deck .liste{gap:6px;left:50%;right:auto;width:min(calc(100% - 2*var(--sl) - 8px),640px);transform:translateX(-50%)}
+#wahl.deck:not(.titelw) .op{padding:4px 9px 5px 15px;min-height:42px;font-size:15.5px;line-height:1.08;justify-content:center;text-wrap:nowrap}#wahl.deck:not(.titelw) .op small{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.1;margin-top:1px}#wahl.deck:not(.titelw) .op.fl{min-height:32px}#wahl.deck .op.fl small{display:none}
+#wahl.deck .op.el::before{left:5px;top:6px;bottom:7px;width:3px}.ko{display:inline-flex;gap:2.5px}.ko b{width:4px;height:4px;border-radius:50%;background:#7fc4b4}
+.zahl{font-size:27px}.zahl small{font-size:14px}.zahl.stark{font-size:33px}.zahl.schwach,.zahl.block{font-size:21px}
+/* übrige Anzeigen */
+#hud{font-size:15px}#weg{font-size:14.5px;padding:5px 11px 5px 7px;min-height:32px;top:calc(var(--so) + 26px)}#weg svg{width:17px;height:17px}#weg small{font-size:12.5px}[data-steuer="2"] #hinw{font-size:16px;padding:6px 12px;min-height:32px}.meld{font-size:15px;padding:4px 10px}
+#kab{position:absolute;z-index:4;pointer-events:none;border:1.8px solid #f2efe6;margin:-.9px;box-shadow:0 3px 14px #0008,inset 0 0 22px #0009}#kab[hidden]{display:none}
