@@ -151,3 +151,5 @@ body.quer #app{max-width:none;width:100%;display:block}
 /* übrige Anzeigen */
 #hud{font-size:15px}#weg{font-size:14.5px;padding:5px 11px 5px 7px;min-height:32px;top:calc(var(--so) + 26px)}#weg svg{width:17px;height:17px}#weg small{font-size:12.5px}[data-steuer="2"] #hinw{font-size:16px;padding:6px 12px;min-height:32px}.meld{font-size:15px;padding:4px 10px}
 #kab{position:absolute;z-index:4;pointer-events:none;border:1.8px solid #f2efe6;margin:-.9px;box-shadow:0 3px 14px #0008,inset 0 0 22px #0009}#kab[hidden]{display:none}
+/* Als App auf dem Home-Bildschirm rechnet iOS die Seite um die Statusleiste zu kurz, solange sie nicht so hoch ist wie der Bildschirm */
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{position:static;inset:auto;height:100vh;min-height:100vh}#app{height:100vh}}

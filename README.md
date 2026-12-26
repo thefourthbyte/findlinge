@@ -49,4 +49,4 @@ Bei Änderungen in `public/sw.js` die Versionsnummer in der ersten Zeile (`findl
 
 ## Lizenzen
 
-three.js (MIT), Schrift Barlow Condensed (SIL Open Font License). Instrumentenaufnahmen aus VSCO 2 Community Edition und VCSL (beide CC0). Alles andere ist für dieses Spiel entstanden.
+three.js (MIT), Schrift Barlow Condensed (SIL Open Font License). Instrumentenaufnahmen aus VSCO 2 Community Edition und VCSL (beide CC0). Die Bewegungen beim Gehen, Laufen, Drehen und Bücken beruhen auf der frei nutzbaren Bewegungssammlung der Carnegie Mellon University (mocap.cs.cmu.edu, gefördert durch NSF EIA-0196217). Alles andere ist für dieses Spiel entstanden.
