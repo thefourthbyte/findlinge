@@ -37,7 +37,7 @@ const merk=new Map(),aus=(k,f)=>{if(!merk.has(k))merk.set(k,f());return merk.get
 export const GRIFF={
  // Daumen liegt gestreckt oben auf dem Rohr, am Schalter
  lampeT:()=>aus('lampeT',()=>umgreife(rund(.0165,.083,.34,{daumen:{vor:.30,max:[.30,.35,.25]}}))),
- lampe:()=>aus('lampe',()=>umgreife(rund(.0165,.083,.34,{daumen:{vor:.62}}))),
+ lampe:()=>aus('lampe',()=>umgreife(rund(.0165,.083,.34,{daumen:{vor:-.1,max:[1.0,1.2,1.1]}}))),
  henkel:(R=.009)=>aus('h'+R,()=>{const o=umgreife({c:[.116,-.001,.0150+R],u:[.06,1,0],R,max:[.55,1.75,1.05],von:[-.05,-.2,-.1],daumen:{vor:.62}});o.splice(12,4,.30,.42,.40,.34);return o}),
  rund:R=>aus('r'+R.toFixed(3),()=>umgreife(rund(R,R>.026?.086:.083,R>.026?.16:.24,{daumen:{vor:R>.026?.95:.7}}))),
  // Papier, Mappe: gestreckte Finger dahinter, Daumen davor

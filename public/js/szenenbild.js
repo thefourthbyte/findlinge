@@ -1,6 +1,6 @@
 // Bühnenbild je Satz: Was der Text erzählt, steht auch da. Erster Treffer am Satzanfang gewinnt.
 // H: p(vor,seite) freier Platz neben der Hauptfigur · leg · mann · tier · sitz · tisch · schau
-export const bilder=H=>{const{SP,p,leg,mann,tier,sitz,steh,tisch,schau,fig,S,licht}=H,B=[],A=(s,f)=>B.push([s,f]);
+export const bilder=H=>{const{SP,p,leg,mann,tier,sitz,steh,tisch,schau,fig,S,licht}=H,B=[],A=(s,f)=>B.push([s,()=>{H.neu();f()}]);
 const um=(n,f,r=1.9,a0=.6)=>{for(let i=0;i<n;i++){const a=a0+i*(5.1/n);f(i,p(Math.cos(a)*r,Math.sin(a)*r))}};
 // ---- Kapitel ----
 A('Ein Laster ohne Firmenschild. Der Fahrer steigt',()=>SP.trägt('maik','schale'));
@@ -41,7 +41,7 @@ A('Du kommst mit drei Kartons',()=>{SP.trägt('ich','karton',{arm:1,r:0,y:.9});l
 A('Voss nimmt den ersten Karton',()=>{SP.trägt('ich');SP.trägt('voss','karton',{arm:1,r:0,y:.86});schau('voss',{d:2.4})});
 A('Neunzehn Tiere, drei Kartons',()=>{const L=['moosreh','fliessotter','harzigel','findel','hünling'];leg('k1','karton',p(.6,.9));leg('k2','karton',p(.3,1.35));leg('k3','karton',p(.5,1.8));L.forEach((a,i)=>tier('rt'+i,a,p(-.8+(i%2)*.8,-1.2-i*.6),{s:.85}));steh('ich',2);steh('voss',2);SP.ganz('ich','voss')});
 A('Am Morgen steht Voss vor dem Klapptisch',()=>{for(const x of[6.4,9,11.4])SP.nimm('sb_fe'+x);SP.trägt('ich');SP.trägt('voss');steh('ich');steh('voss');const f=fig('voss');if(f)tisch('va','klapptisch',[f.x+1.3,f.z],[['ordner',-.4,0],['akte',0,.05],['becher',.42,.1]],1.57);SP.ganz('ich','voss')});
-A('Auf der Dorfstraße steht eine rote Schleife',()=>{leg('hz','heizung',[27.4,13.9]);leg('mk','mikrofon',[28.7,17]);SP.zeig([27.6,15.2,1.1],{d:6.2,w:.35,h:1.2,halt:0})});
+A('Auf der Dorfstraße steht eine rote Schleife',()=>{leg('hz','heizung',[29.05,15.05]);leg('mk','mikrofon',[28.7,17]);SP.zeig([27.6,15.2,1.1],{d:6.2,w:.35,h:1.2,halt:0})});
 A('Gabi steht in der ersten Reihe',()=>{const L=[['gabi','gabi',26.6,20],['zu1','buerger',25.6,20.6],['zu2','buergerin',27.6,20.7],['zu3','alter',24.7,20.1],['zu4','buergerin2',28.6,20.3],['zu5','mann2',26.4,21.4],['zu6','junge',29.4,20.9]];for(const[i,l,x,z]of L)if(!fig(i)||i=='gabi')mann(i,l,[x,z],3.05);schau('gabi',{d:3.4,w:.1,h:.7})});
 A('Das Mikrofon pfeift',()=>{H.setz('ich',28.7,16.6,0);SP.zeig([28.4,17.2,1.3],{d:4.6,w:2.8,h:1.1,halt:1})});
 A('Einer klatscht. Dann',()=>SP.zeig([27,20.4,1.2],{d:4.8,w:3.0,h:1.1}));
@@ -205,7 +205,7 @@ A('Du legst den Vertrag auf das Pult',()=>zeuge('hollL','hollmann'));
 A('Ein Lastwagenfahrer im Hochzeitsanzug',()=>zeuge('maikL','maik'));
 A('Drei Röhrchen auf dem Pult',()=>{leg('rö1','röhrchen',[8.1,6],{y:1.18});SP.zeig([8,6,1.25],{d:1.4,w:2.8,h:.55,halt:1})});
 A('Frau Noack hat ihr Schulheft',()=>{zeuge('noackL','noack',{v:.7});SP.trägt('noackL','heft')});
-A('Voss trägt drei angesengte Kartons',()=>{for(let i=0;i<3;i++)leg('va'+i,'karton',[7.55+i*.45,4.9],{y:0});SP.zeig('v3',{d:3,w:.4,h:.7,halt:2})});
+A('Voss trägt drei angesengte Kartons',()=>{for(let i=0;i<3;i++)leg('va'+i,'karton',[7.55+i*.45,4.9],{y:0});if(fig('v3')?.obj.userData.sitzt){steh('v3');H.setz('v3',6.85,4.75,.35)}SP.zeig('v3',{d:3,w:.4,h:.7,halt:2})});
 A('Zweiundzwanzig Nummern. Du liest',()=>SP.zeig('ich',{d:1.8,w:Math.PI-.35,h:.2,halt:2}));
 A('Oben auf der Tribüne sitzt eine ganze',()=>zeuge('silL','silvio'));
 A('Edda hat sieben Leute mitgebracht',()=>{zeuge('eddaL','edda');SP.trägt('eddaL','topf')});

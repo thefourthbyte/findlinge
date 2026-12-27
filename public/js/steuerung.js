@@ -29,8 +29,8 @@ export function steuerung({frei,tipp,tu,menü,karte,runter,hoch}){
  const stell=()=>{window.LAGE();document.body.dataset.steuer=art();if(art()==3){zeig(sc.clientWidth-84,sc.clientHeight-92)}else if(!fin)st.hidden=true};stell();addEventListener('resize',stell);
  // Verdeckt ein Gespräch die Steuerung, tritt sie zurück
  return{stell,dialog(an){if(document.body.classList.contains('dialog')!=an){document.body.classList.toggle('dialog',an);if(an&&fin){clearInterval(fin.wdh);los()}}}}}
-// Kürzester Weg auf halbem Raster
-export function weg(geht,x0,z0,x1,z1,W,H){const s=.5,nx=Math.ceil(W/s)+1,nz=Math.ceil(H/s)+4,i=(a,b)=>b*nx+a,A=Math.round(x0/s),B=Math.round(z0/s),C=Math.round(Math.min(W,Math.max(0,x1))/s),D=Math.round(Math.min(H+.9,Math.max(0,z1))/s);
+// Kürzester Weg auf einem Raster (sonst halbe Meter)
+export function weg(geht,x0,z0,x1,z1,W,H,s=.5){const nx=Math.ceil(W/s)+1,nz=Math.ceil(H/s)+4,i=(a,b)=>b*nx+a,A=Math.round(x0/s),B=Math.round(z0/s),C=Math.round(Math.min(W,Math.max(0,x1))/s),D=Math.round(Math.min(H+.9,Math.max(0,z1))/s);
  const g=new Float32Array(nx*nz).fill(1e9),v=new Int32Array(nx*nz).fill(-1),ok=new Int8Array(nx*nz),frei=(a,b)=>{const k=i(a,b);if(!ok[k])ok[k]=geht(a*s,b*s)?1:-1;return ok[k]>0},h=(a,b)=>Math.hypot(a-C,b-D);let H1=[[h(A,B),A,B]];g[i(A,B)]=0;let best=[h(A,B),A,B],n=0;
  const rein=e=>{H1.push(e);let c=H1.length-1;while(c>0){const p=(c-1)>>1;if(H1[p][0]<=H1[c][0])break;[H1[p],H1[c]]=[H1[c],H1[p]];c=p}},raus=()=>{const t=H1[0],l=H1.pop();if(H1.length){H1[0]=l;let c=0;while(true){let m=c;for(const q of[2*c+1,2*c+2])if(q<H1.length&&H1[q][0]<H1[m][0])m=q;if(m==c)break;[H1[m],H1[c]]=[H1[c],H1[m]];c=m}}return t};
  while(H1.length&&n++<7000){const[,a,b]=raus(),q=h(a,b);if(q<best[0])best=[q,a,b];if(q<.6)break;for(let x=-1;x<2;x++)for(let z=-1;z<2;z++){if(!x&&!z)continue;const X=a+x,Z=b+z;if(X<0||Z<0||X>=nx||Z>=nz||!frei(X,Z)||x&&z&&(!frei(a+x,b)||!frei(a,b+z)))continue;const w=g[i(a,b)]+(x&&z?1.414:1);if(w<g[i(X,Z)]-1e-4){g[i(X,Z)]=w;v[i(X,Z)]=i(a,b);rein([w+h(X,Z),X,Z])}}}

@@ -5,11 +5,15 @@ export {$,el};
 export const AUTO={an:false,wahl:null,log:[]};
 const LAGEN=[];export const offen=()=>LAGEN.length>0;export const taste=(k,w)=>{const l=LAGEN.at(-1);if(l){l.taste(k,w);return true}return false};
 const auf=l=>{LAGEN.push(l);return l},zu=l=>{const i=LAGEN.indexOf(l);if(i>=0)LAGEN.splice(i,1)};
+export const lage=l=>{auf(l);l.zu=()=>zu(l);return l};
 export const warte=ms=>AUTO.an?Promise.resolve():new Promise(r=>setTimeout(r,ms));
 export const meld=(t,art)=>{if(AUTO.an){AUTO.log.push('· '+t);return}const e=el('div','meld '+(art||''),t);$('melder').append(e);setTimeout(()=>e.classList.add('weg'),2900);setTimeout(()=>e.remove(),3400)};
 let tz;// Mundbewegung an die Aufnahme anpassen, setzt haupt.js
 let spr=()=>{};export const beiSprache=f=>{spr=f};let btx=()=>{};export const beiText=f=>{btx=f};
+// Vor dem ersten Satz am Telefon: das Handy hervorholen und ans Ohr nehmen (haupt.js)
+export const VORTEL={fn:null};
 export function text(s,name,selbst){if(AUTO.an){if(AUTO.prüf)btx(s,name);AUTO.log.push((name?name+': ':'')+s);return Promise.resolve()}
+ if(name&&/, Telefon$/.test(name)){const v=VORTEL.fn?.();if(v)return v.then(()=>text(s,name,selbst))}
  btx(s,name);TON.wort(s,name);TON.duck(.62);const sprich=STIMME.sprich(s,name);
  return new Promise(ok=>{const b=$('txt'),n=$('wer'),t=$('was'),u=$('unten');clearTimeout(txw);b.hidden=false;n.textContent=(name||'').replace(/, Telefon$/,', am Telefon');n.hidden=!name;b.dataset.art=!name?'erzählt':/Telefon$/.test(name)?'telefon':name===window.SPIEL?.S?.()?.name?'ich':'spricht';t.textContent='';b.classList.remove('fertig');
   // Text komplett setzen und Zeichen einblenden, damit Umbrüche nicht springen
