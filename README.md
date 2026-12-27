@@ -21,7 +21,7 @@ Der Speicher (Durable Object mit SQLite) entsteht beim ersten Deploy von selbst.
 | `public/js/neben.js`, `neben2.js` | Nebengeschichten, Fährten, Zusammenleben mit Tieren |
 - `js/szenendinge.js`: Jacke, Koffer, Spritzen, Lampe, Tuch, Schatten am Fenster
 - `js/kabine.js`: kleines Bild der sprechenden Person bei Autofahrten
-- `js/moebel.js`, `js/strasse.js`: Möbel, Straßenausstattung; `js/szenenbild.js`, `js/requisiten.js`: Szenenbilder zu Gesprächen; `js/wegweiser.js`: Pfeil zum nächsten Ziel
+- `js/moebel.js`, `js/strasse.js`: Möbel, Straßenausstattung; `js/szenenbild.js`, `js/requisiten.js`: Szenenbilder zu Gesprächen; `js/wegweiser.js`: wohin die Handlung führt, genau oder nur ungefähr (Karte in `js/karte.js`)
 - `js/fahrzeug.js`: Autos und Lastwagen; `js/fahrten.js`: Dienstwagen und Fahrszenen; `js/laeden.js`: Konsum, Hofladen, Nahkauf
 | `public/js/vorspann.js`, `public/bild/` | Gemalter Vorspann und seine Bilder |
 | `public/js/hand.js`, `public/bild/hand-*.webp` | Gemalte Bilder für Handgriffe: nähen, verbinden, Besteck, Mikroskop |
@@ -39,7 +39,7 @@ Der Speicher (Durable Object mit SQLite) entsteht beim ersten Deploy von selbst.
 | `public/js/steuerung.js` | Steuerung |
 | `public/js/tieroptik.js` | Oberfläche der Tiere: Fell, Licht |
 | `public/js/menschen.js`, `wesen.js` | 3D-Modelle, vollständig aus Code |
-| `public/js/gangdaten.js`, `kleinzeug.js` | Bewegungsdaten für den Gang je Tempo; Gegenstände für Hand und Nahaufnahme |
+| `public/js/gangdaten.js`, `gestendaten.js`, `kleinzeug.js` | Bewegungsdaten für den Gang je Tempo; aufgenommene Gesten beim Reden; Gegenstände für Hand und Nahaufnahme |
 | `public/js/ton.js` | Filmmusik, die sich beim Spielen komponiert |
 | `public/js/haupt.js` | Steuerung, Kamera, Tagesablauf, Menüs |
 | `public/js/stand.js` | Spielstand, lokal und in der Wolke |
@@ -49,4 +49,4 @@ Bei Änderungen in `public/sw.js` die Versionsnummer in der ersten Zeile (`findl
 
 ## Lizenzen
 
-three.js (MIT), Schrift Barlow Condensed (SIL Open Font License). Instrumentenaufnahmen aus VSCO 2 Community Edition und VCSL (beide CC0). Die Bewegungen beim Gehen, Laufen, Drehen und Bücken beruhen auf der frei nutzbaren Bewegungssammlung der Carnegie Mellon University (mocap.cs.cmu.edu, gefördert durch NSF EIA-0196217). Alles andere ist für dieses Spiel entstanden.
+three.js (MIT), Schrift Barlow Condensed (SIL Open Font License). Instrumentenaufnahmen aus VSCO 2 Community Edition und VCSL (beide CC0). Die Bewegungen beim Gehen, Laufen, Drehen, Stehen, Heben, Bücken und Gestikulieren beruhen auf der frei nutzbaren Bewegungssammlung der Carnegie Mellon University (mocap.cs.cmu.edu, gefördert durch NSF EIA-0196217). Alles andere ist für dieses Spiel entstanden.

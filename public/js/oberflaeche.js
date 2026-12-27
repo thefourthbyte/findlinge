@@ -13,8 +13,9 @@ let spr=()=>{};export const beiSprache=f=>{spr=f};let btx=()=>{};export const be
 // Vor dem ersten Satz am Telefon: das Handy hervorholen und ans Ohr nehmen (haupt.js)
 export const VORTEL={fn:null};
 export function text(s,name,selbst){if(AUTO.an){if(AUTO.prüf)btx(s,name);AUTO.log.push((name?name+': ':'')+s);return Promise.resolve()}
- if(name&&/, Telefon$/.test(name)){const v=VORTEL.fn?.();if(v)return v.then(()=>text(s,name,selbst))}
- btx(s,name);TON.wort(s,name);TON.duck(.62);const sprich=STIMME.sprich(s,name);
+ if(name&&/, Telefon$/.test(name)){const v=VORTEL.fn?.(name);if(v){STIMME.bereit(s,name);return v.then(()=>text(s,name,selbst))}}
+ const w=name&&STIMME.bereit(s,name);return w?w.then(()=>satz(s,name,selbst)):satz(s,name,selbst)}
+function satz(s,name,selbst){btx(s,name);TON.wort(s,name);TON.duck(.62);const sprich=STIMME.sprich(s,name);
  return new Promise(ok=>{const b=$('txt'),n=$('wer'),t=$('was'),u=$('unten');clearTimeout(txw);b.hidden=false;n.textContent=(name||'').replace(/, Telefon$/,', am Telefon');n.hidden=!name;b.dataset.art=!name?'erzählt':/Telefon$/.test(name)?'telefon':name===window.SPIEL?.S?.()?.name?'ich':'spricht';t.textContent='';b.classList.remove('fertig');
   // Text komplett setzen und Zeichen einblenden, damit Umbrüche nicht springen
   const a=el('span','',''),r=el('span','unsichtbar',s);t.append(a,r);BLASE.an(b,b.dataset.art,name||'',s);let i=0;clearInterval(tz);let v=[1,2,99][OPT.tempo??1]||2;const ende=()=>{clearInterval(tz);a.textContent=s;r.textContent='';i=s.length;b.classList.add('fertig');if(selbst)st=setTimeout(()=>l.taste('a'),selbst)};let st=0;sprich.then(d=>{if(d){spr(d);if(i<s.length&&v<9)v=Math.max(.5,s.length/(d*.92/.024))}});tz=setInterval(()=>{i+=v;if(i>=s.length)return ende();a.textContent=s.slice(0,i|0);r.textContent=s.slice(i|0)},24);
