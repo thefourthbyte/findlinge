@@ -34,7 +34,7 @@ const A={
  kohlekind:['Kohlebrocken','Glut',[42,11,13,5],'freude','Erde','Rollt jedem hinterher, der nach Ofen riecht.',()=>B.stein(0,{art:'kohle',c:'#26262a',c2:'#303034',gl:'#ff5a14',moos0:1,fl:0,saat:52,aug:'#ff8a3a',halo:'#ff7a2e'}),['hünling',60,3]],
  quarzlork:['Quarzlork','Erde',[56,11,15,6],'revier','Strom','Glassand, der beschlossen hat, jemand zu sein.',()=>B.stein(0,{art:'quarz',c:'#c4c0b4',c2:'#d4d0c6',moos0:1,fl:0,saat:23,aug:'#6fc0e4',halo:'#bfe4f0'})],
  pumpenfrosch:['Pumpenfrosch','Wasser',[44,11,10,9],'hunger','Strom','Sein Ruf klingt wie eine Tauchpumpe. Oder umgekehrt.',()=>B.unke({s:.75,F:'#3f6a6e',D:'#24464a',U:'#b8a05a',aug:'#ff6a3a'})],
- teerente:['Teerente','Wasser',[40,9,10,11],'schmerz','Glut','Landete 2031 im falschen Becken. Fliegt seitdem nicht mehr weit.',()=>B.vogel({a:'ente',s:.85,F:'#1c1a1a',D:'#0f0e0e',U:'#3a342c',sch:'#b8862c',bein:.55,sl:.9,kb:1.2,aug:'#f0e0a0'})],
+ teerente:['Teerente','Wasser',[40,9,10,11],'schmerz','Glut','Landete 2022 im falschen Becken. Fliegt seitdem nicht mehr weit.',()=>B.vogel({a:'ente',s:.85,F:'#1c1a1a',D:'#0f0e0e',U:'#3a342c',sch:'#b8862c',bein:.55,sl:.9,kb:1.2,aug:'#f0e0a0'})],
  // Dorf, Stadt
  kellerassel:['Kellerassel','Erde',[36,8,14,6],'angst','Wasser','Rollt sich ein, wenn der Gerichtsvollzieher klingelt.',()=>B.groß(B.käfer({a:'assel',K:'#5a5e60'}),.7),['ziegelassel',45,1]],
  briefkastenmeise:['Briefkastenmeise','Kraut',[26,9,6,16],'freude','Körper','Nistet in Post. Hat drei Mahnbescheide verhindert.',()=>B.vogel({a:'meise',s:.45,F:'#5a7a8a',D:'#2c3a44',U:'#e0c84a',sch:'#2a2a2c',sl:.45,kb:1.2,aug:'#141414'})],

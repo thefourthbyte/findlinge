@@ -1,10 +1,10 @@
 # Findlinge
 
-Ein düsteres Rollenspiel in der Lausitz und im Spreewald, November 2036. 153 eigene Wesen, sechzehn Nebengeschichten, mehrere Enden.
+Ein düsteres Rollenspiel in der Lausitz und im Spreewald, November 2027. 153 eigene Wesen, sechzehn Nebengeschichten, mehrere Enden.
 
 ## Auf Cloudflare bringen (alles im Browser)
 
-1. Auf GitHub ein neues Repository `findlinge` anlegen und den Inhalt dieses Ordners hochladen. GitHub nimmt im Browser höchstens 100 Dateien auf einmal. Deshalb in zwei Schritten: erst alles ohne `public/stimme`, dann den Ordner `public` mit nur `stimme` darin. Beides auf der Hauptseite des Repositorys ablegen, dann fügt es sich zusammen. `package.json` und `wrangler.jsonc` müssen ganz oben liegen.
+1. Auf GitHub ein neues Repository `findlinge` anlegen und den Inhalt dieses Ordners hochladen. GitHub nimmt im Browser höchstens 100 Dateien auf einmal. Deshalb in drei Schritten, für jede ZIP-Datei einzeln: entpacken, alles daraus auf der Hauptseite des Repositorys ablegen, bestätigen. Teil 1 ist das Programm, Teil 2 sind die Stimmen (`public/stimme`), Teil 3 sind Musik, Bilder und Bibliotheken (`public/ton`, `public/bild`, `public/vendor`). GitHub fügt die Ordner zusammen. `package.json` und `wrangler.jsonc` müssen ganz oben liegen.
 2. Im Cloudflare-Dashboard unter Workers & Pages eine neue Anwendung aus diesem Repository anlegen. Name: `findlinge`. Deploy-Befehl: `npx wrangler deploy`. Ein Build-Befehl ist nicht nötig.
 3. Adresse öffnen, in Safari „Zum Home-Bildschirm“ wählen.
 4. Im Startmenü „Mit Passkey synchronisieren“, dann „Neuen Passkey anlegen“. Auf weiteren Geräten „Mit vorhandenem Passkey anmelden“. Der Passkey gilt nur für diese Adresse.

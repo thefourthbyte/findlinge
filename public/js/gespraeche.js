@@ -1,6 +1,6 @@
 // Gespräche, die sich nicht wiederholen: Themen je Person, Leute mit eigenem Leben, Trauer nur bei denen, die das Tier kannten
 import {S,rel,halt,frak,lage,gib,hat,alle,akte} from './stand.js';import {WESEN,mitArt} from './daten.js';import {pick,chance} from './kern.js';import {meld,wahl} from './oberflaeche.js';
-import {SP,PERS,N,D,I,W,spiel,vor,nach,he,dr,geld,heute,merk,Rp,rp} from './regie.js';
+import {SP,PERS,N,D,I,W,spiel,vor,nach,he,dr,geld,heute,merk,folge,Rp,rp} from './regie.js';
 // ---------- Wer hat welches Tier gesehen? ----------
 export const sieht=p=>{S.kennt=S.kennt||{};const k=S.kennt[p]=S.kennt[p]||{};const m=S.team.find(q=>q.hp>0);if(m)k[m.id||m.n]=(k[m.id||m.n]||0)+1};
 const ART=t=>WESEN[t.a]?.n||'Tier';
@@ -81,7 +81,54 @@ export const LEUTCHEN={
  b7:L('Student mit Kopfhörern','Was? Moment. … Was?','Ich schreib meine Bachelorarbeit über Grenzstädte. Vor einem Jahr war das ein Orchideenthema.','Drüben auf der anderen Seite macht einer jeden Abend um neun seine Lampe dreimal an und aus. Ich hab angefangen zu antworten.','Er heißt Paweł. Wir haben uns Zettel gezeigt, mit Fernglas. Er schreibt auch seine Bachelorarbeit. Über uns.'),
  b8:L('Nachbar aus Block D','Der Aufzug geht wieder. Haben Sie das veranlasst? Nein? Schade. Ich hätte Ihnen gern gedankt.','Die Kinder spielen jetzt Räumung. Einer ist das Amt. Den will keiner spielen, also machen sie Schere, Stein, Papier.','Gestern hat der Verlierer gesagt: Ich unterschreib nicht. Und dann haben sie nicht gewusst, wie das Spiel weitergeht.'),
  b10:L('Frau Lehmann, Gurkenhof','Kosten Sie. Senfgurke. Die letzten aus eigenem Wasser.','Meine Oma hat dem Wassermann immer Brot hingestellt. Ich hab das aus Spaß wieder angefangen. Heute lag da ein Hecht. Ausgenommen.','Ich hab ihm jetzt eine Gurke hingelegt. Mal sehen, ob er sich auskennt.','Er hat sie zurückgegeben. Ein Bissen fehlte. Ich nehm das persönlich.'),
- pf:L('Schwester Anja','Haben Sie desinfiziert? Dann noch mal.','Der auf Bett zwei redet im Schlaf. Bett vier antwortet ihm. Die kennen sich gar nicht.','Dr. Kolasa hat Sie heute zweimal erwähnt. Dienstlich. Sagt sie.','Wissen Sie, was die alle zeichnen, wenn man ihnen Stift und Papier gibt? Kiefern. Von unten.'),
+ pf:L('Schwester Anja','Haben Sie sich die Hände desinfiziert? Dann bitte noch mal.','Der auf Bett zwei redet im Schlaf. Bett vier antwortet ihm. Die kennen sich gar nicht.','Dr. Kolasa hat Sie heute zweimal erwähnt. Dienstlich. Sagt sie.','Wissen Sie, was die alle zeichnen, wenn man ihnen Stift und Papier gibt? Kiefern. Von unten.'),
+ am1:L('Herr Sobota, Schalter 1','Nummer? Ohne Nummer darf ich Sie nicht sehen. … Ach, Sie arbeiten hier.','Schalter 2 ist geschlossen. Da saß die Kollegin Franke. Die ist jetzt bei der neuen Quarantänestelle, und die haben auch einen Schalter.','Heute wollte einer seinen Findling als Hund anmelden. Hundesteuer, fünfundvierzig Euro. Ich hab ihn eingetragen. Rasse: ja.','Ich stemple seit einunddreißig Jahren. Seit August lese ich vorher, was draufsteht.'),
+ am2:L('Herr Wuttke mit Karton','Im Karton ist mein Hahn. Fragen Sie nicht, warum er leuchtet. Deswegen bin ich ja hier.','Ich hab die Siebenundvierzig. Bei dem Tempo schlüpfen hier noch Küken.','Er kräht jetzt nachts um vier. Nicht wie ein Hahn. Eher wie ein Zug, sehr weit weg.'),
+ am3:L('Nadine Wolff','Ich will eigentlich nur wissen, ob das ansteckend ist. Meine Kleine hat in der Kita einen gestreichelt. Er hat zurückgestreichelt.','Im Internet steht, man soll alle Fenster zulassen. Zwei Seiten weiter steht, man soll viel lüften.','Sie nennt ihn Schnuffel. Ich hab ihn einmal kurz gesehen. Der sieht nicht aus wie ein Schnuffel.'),
+ kl1:L('Frau Baum, Aufnahme','Zur Station vier geht es da durch, wo die Tür offen steht. Und vorher bitte die Hände desinfizieren, der Spender steht am Eingang.','Fieber, Husten, Träume vom Wasser? Wer zweimal Ja sagt, kriegt von mir einen Zettel und einen Stuhl.','Gestern kam einer mit einem Brikettel auf dem Arm. Ich habe beide aufgenommen. Das Formular hat zum Glück ein Feld für Begleitpersonen.','Der Automat nimmt nur noch Münzen. Dafür gibt er manchmal zwei Becher. Das gleicht sich aus, sagt die Verwaltung.'),
+ kl2:L('Herr Kossack, Bett drei','Ich bin hier der Gesunde. Siebenunddreißig neun. Die anderen drei gewinnen jeden Tag.','Nachts reden die im Schlaf. Alle dasselbe. Ich kann es inzwischen mitsprechen.','Wenn ich die Augen zumache, höre ich Pumpen. Ich war dreißig Jahre Schlosser im Tagebau, ich kenne Pumpen. Die da läuft falsch herum.'),
+ kl3:L('Tarek, Pfleger','Ich hab seit gestern früh Dienst. Fragen Sie mich was Einfaches. Meinen Namen zum Beispiel.','Anja sagt, ich soll nicht mit den Geräten reden. Aber die Geräte antworten wenigstens.','Wissen Sie, was komisch ist? Nachts werden alle gleichzeitig wärmer. Um vier Uhr siebzehn. Auf die Minute.'),
+ ra1:L('Frau Petzold, Bürgerbüro','Ausweise, Meldescheine, Angelscheine. Und seit September auch Findlinge. Das macht dann dreizehn Euro.','Die Landrätin ist da, aber sie ist nicht zu sprechen. Für Sie schon. Klopfen Sie laut, sie telefoniert.','Heute früh war einer da und wollte wissen, wem das Land am Restloch gehört. Guter Anzug. Schlechte Ausrede.'),
+ ra2:L('Herr Krautz','Ich will, dass auf unserem Ortsschild wieder beide Namen stehen. Das Sorbische hat einer überklebt. Mit einem Findling, aber trotzdem.','Mein Dorf gibt es nicht mehr, das hat die Kohle geholt. Und jetzt sitze ich hier wegen eines Schildes.','Warten macht mir nichts aus. Das hab ich vom Dorf gelernt.'),
+ ho1:L('Herr Zschornack, Portier','Wir haben vierundzwanzig Zimmer und drei Gäste. Zwei davon zahlen, einer schreibt Berichte. Ich sage nicht, wer.','Die Uhr hinter mir geht zwei Stunden vor. Moskauer Zeit. Seit neunundachtzig hat sich keiner getraut, sie umzustellen.','Zimmer elf bitte nicht. Da wohnt seit Oktober ein Nebelunk in der Badewanne. Der ruhigste Gast, den wir je hatten.'),
+ ho2:L('Estelle Marchand, Reporterin','Meine Redaktion in Paris glaubt mir kein Wort. Also brauche ich Bilder. Oder Sie, vor der Kamera.','In Frankreich hätten wir längst gestreikt. Auch die Tiere.','Ich habe gestern einen fotografiert. Auf dem Bild ist nur Wasser. Aber meine Kamera ist seitdem warm.'),
+ ga1:L('Frau Mrosk, Skatrunde','Setzen Sie sich, uns fehlt der dritte Mann. Seit der Heinz tot ist, spielen wir mit dem Stuhl.','Der Stuhl hat gestern gewonnen. Horst hat nichts gesagt. Der hat nur nachgezählt.','In der Kegelbahn rollen nachts die Kugeln. Ohne uns. Gabi sagt, das sind die Rohre.'),
+ ga2:L('Horst, Skatrunde','Die Mrosk zinkt die Karten.','Ich hab im Werk dreißig Jahre Nachtschicht gemacht. Da lernt man Karten spielen und den Mund halten. Karten spiele ich noch.','Im Werk brennt nachts wieder Licht. Ganz unten. Da, wo gar keine Fenster sind.'),
+ pl1:L('Frau Krüger, dritter Stock','Der Aufzug geht ja wieder. Ich nehme trotzdem die Treppe. Da wartet immer einer auf mich und tut so, als wäre er auch müde.','Wir haben sie in der Waschküche. Sie haben nichts gesehen, und ich habe nichts gesagt. Der mit der Krawatte heißt auch so.','Als sie damals das Nachbardorf weggebaggert haben, hat auch keiner was gesagt. Ich hab mir vorgenommen: Beim nächsten Mal sage ich was.'),
+ pl2:L('Timo, Wachdienst','Ich bin hier der Wachdienst. Passwort?','Krawatte hat heute meinen Schuh gefressen. Nur den linken. Mama sagt, das ist keine Entschuldigung.','Wenn einer vom Amt kommt, soll ich dreimal klingeln. Sie sind vom Amt, oder? Ich klingel trotzdem nicht.'),
+ la1:L('Frau Böhme, Kundin','Zwei Packungen Nudeln pro Haushalt. Ich hab fünf Kinder. Erklären Sie das mal dem Schild.','Mein Großer will zur Bundeswehr. Mein Kleiner will einen Findling. Ich weiß nicht, was mir mehr Angst macht.'),
+ go1:L('Giovanni vom Eiscafé','Im November kauft hier keiner Eis, das weiß ich doch. Aber wenn ich zumache, dann ist am Platz das Licht aus.','Gestern kam ein Findling und hat Zitrone bestellt. Also, er hat auf Zitrone gezeigt. Mit der ganzen Zunge.','Mein Vater hat gesagt, in Deutschland ist alles geregelt. Er war nie bei Ihnen im Amt.'),
+ go2:L('Dr. Wójcik, Tierärztin','Bei uns heißt das Tier anders, aber es stirbt genauso. Also, machen wir zusammen, oder machen wir Papier?','Ich war nur für einen Tag hier, Impfstoff tauschen. Dann haben sie die Brücke zugemacht. Von hier aus sehe ich das Dach von meiner Praxis.','Mein Mann hängt jeden Abend ein Handtuch aus dem Fenster. Rot heißt: Die Praxis läuft. Weiß heißt: Er hat gekocht, und es ist nichts passiert.'),
+ go3:L('Jasmin, Paketbotin','Paket für die Zwölf, keiner da. Paket für die Vierzehn, keiner da. Für Sie hab ich nichts. Aber Sie sind wenigstens da.','Seit drei Wochen nur noch Taschenlampen, Batterien, Wasserkanister. Und einmal ein Kanu. In den vierten Stock.','In Süd nimmt ein Findling die Pakete an. Er unterschreibt mit der Pfote. Das System akzeptiert das.'),
+ kb1:L('Frau Kubitz','Ich war zwei Jahre nicht draußen. Man verpasst weniger, als man denkt. Nur die Preise.','Früher standen hier zwei Linden. Die zweite genau da, wo jetzt die Haltestelle ist. Ich gehe immer noch außen herum.','In meinem Garten liegt seit dem Sommer ein Stein. Im Oktober hat er mir die Zeitung reingebracht.'),
+ kb2:L('Karsten, Freiwillige Feuerwehr','Wir haben diese Woche vier Keller ausgepumpt. Warmes Wasser, in allen vieren. Im November.','Drei von uns hat die Bundeswehr geholt. Bleiben fünf Mann und eine Drehleiter.','Letzte Nacht ist ein Findling mit ausgerückt. Der saß einfach im Wagen. Beim Löschen war er besser als der Thomas.'),
+ hw1:L('Mihai, Erntehelfer','Die Kühe sind nicht krank. Die haben Angst. Ich hatte auch Angst, heute Nacht.','Gurken sind fertig, Kohl ist fertig. Aber der Bus nach Hause fährt nicht, wegen der Grenze. Also baue ich Zäune.','Meine Großmutter hatte auch so einen. Unter dem Ofen. Sie hat gesagt, er ist der Hausherr, und wir sind nur zu Gast.'),
+ sd1:L('Samira aus Block C','Ich film nur. Wenn keiner filmt, war es nachher keiner.','Block D hat jetzt zwölftausend Follower. Der Findling mit der Krawatte ist der Star. Er weiß es nicht, und das ist das Beste an ihm.','Frau Lehnert sagt, wir sollen Tagebuch schreiben. Für später. Sie hat geguckt, als wüsste sie, wie später wird.'),
+};
+// Wer zweimal hintereinander angesprochen wird, sagt etwas Kurzes
+const WIEDER={
+ am1:['Einer nach dem anderen.','Ich bin gleich bei Ihnen. Das sage ich allen.'],
+ am2:['Der Hahn schläft gerade. Bitte nicht klopfen.','Siebenundvierzig. Immer noch.'],
+ am3:['Haben Sie auch eine Nummer?','Ich warte noch zehn Minuten. Das sage ich mir seit acht.'],
+ kl1:['Besuchszeit ist bis sieben. Halb acht, wenn ich nicht hinschaue.','Bitte nicht auf die Trage setzen. Die wird gebraucht.'],
+ kl2:['Haben Sie zufällig eine Zeitung?','Leise. Bett zwei ist gerade eingeschlafen.'],
+ kl3:['Eine halbe Minute hab ich. So, jetzt nicht mehr.','Wenn Sie irgendwo Kaffee finden, sagen Sie Bescheid.'],
+ ra1:['Der Kopierer macht nur noch Grau.','Oben bitte links halten. Rechts ist gesperrt.'],
+ ra2:['Ich sitze gut.','Grüßen Sie die Landrätin. Sie kennt mich.'],
+ ho1:['Frühstück bis zehn. Es gibt Ei.','Die Bar ist nebenan. Zuhören kostet nichts, trinken schon.'],
+ ho2:['Kein Kommentar? Das ist auch ein Kommentar.','Wie schreibt man Kaltenbruck?'],
+ ga1:['Karten auf den Tisch.','Pst. Der Horst denkt.'],
+ ga2:['Passe.','Fragen Sie die da. Die redet.'],
+ pl1:['Machen Sie die Tür zu, es zieht auf die Kleinen.','Ich hab Kuchen oben. Drei Treppen. Überlegen Sie es sich.'],
+ pl2:['Passwort!','Nicht petzen.'],
+ la1:['Stehen Sie an?','Ich such nur die Hefe.'],
+ go1:['Ein Espresso? Aber im Stehen, die Stühle sind drin.','Ciao, ciao.'],
+ go2:['Nicht gucken, arbeiten.','Wenn Sie ein freies Zimmer wissen, sagen Sie Bescheid.'],
+ go3:['Keine Zeit, ich steh im Halteverbot.','Unterschreiben Sie mal hier. Scherz.'],
+ kb1:['Ich gehe nur bis zur Ecke. Die ist heute weit genug.','Halten Sie mal meinen Stock. Nein, doch nicht.'],
+ kb2:['Heute ist es ruhig. Klopfen Sie auf Holz.','Wenn es brennt, rufen Sie uns. Wenn es leuchtet, rufen wir Sie.'],
+ hw1:['Vorsicht, der Zaun ist frisch.','Die Chefin sagt, ich soll Pause machen. Ich mache Pause.'],
+ sd1:['Sie waren gerade im Bild.','Kein Netz. Schon wieder.'],
 };
 // Wer was sagt: jeder Satz gehört nur zu Leuten, zu denen er passt
 const LAGE=id=>{const w=SP.wetter(),süd=S.f.sued;return[
@@ -103,8 +150,8 @@ const LAGE=id=>{const w=SP.wetter(),süd=S.f.sued;return[
  [S.team[0]?.hp>0,'b1 b4 b7','Beißt der? … Und wenn man nett fragt?'],
  [S.team[0]?.hp>0,'b5','Ihr Tier würde meiner Enkelin gefallen. Mir, ehrlich gesagt, auch.'],
  [S.team[0]?.hp>0,'b2','Ihr Tier würde meiner Enkelin jefallen. Mir, ehrlich jesagt, ooch.']].filter(q=>q[0]&&q[1].split(' ').includes(id)).map(q=>q[2])};
-export async function schnack(id){const p=LEUTCHEN[id],n=p?.n||'',k=S.faden=S.faden||{},i=k[id]||0;S.gehört=S.gehört||{};if(k['t'+id]===S.tag+'.'+S.ph)return D(n||'Passant',pick(['Ich muss los, mein Bus.','War noch was?','Na dann.','Schönen Tag noch. Soweit das geht.','Sie schon wieder. Ist das jetzt eine Kontrolle?']));k['t'+id]=S.tag+'.'+S.ph;
+export async function schnack(id){const p=LEUTCHEN[id],n=p?.n||'',k=S.faden=S.faden||{},i=k[id]||0;S.gehört=S.gehört||{};if(WIEDER[id]&&(k['t'+id]===S.tag+'.'+S.ph||!(i<p.z.length)))return D(n,folge('w_'+id,WIEDER[id]));if(k['t'+id]===S.tag+'.'+S.ph)return D(n||'Passant',pick(['Ich muss los, mein Bus.','War noch was?','Na dann.','Schönen Tag noch. Soweit das geht.','Sie schon wieder. Ist das jetzt eine Kontrolle?']));k['t'+id]=S.tag+'.'+S.ph;
  // Im Dorf spricht sich ein Todesfall über Gabi herum. Einer sagt etwas, nicht alle.
  const t=S.trauer;if(t&&S.f.gabitratsch&&S.tag>S.f.gabitratsch&&S.tag-t.tag<6&&!t.ges.dorf&&['b2','b3'].includes(id)){t.ges.dorf=1;return id=='b2'?spiel(`${n} hebt die Hand, wie man das macht, wenn man etwas sagen will und dann doch nicht.`,`Er drückt dir im Vorbeigehen eine Busfahrkarte in die Hand. Auf der Rückseite steht: „${t.n}, gilt immer.“`):D(n,'Gabi hat’s mir gesagt. Das mit Ihrem Tier. Das hat mir morgens immer entgegengeschaut, als wäre ich die Post.')}
  if(p&&i<(id=='b8'&&S.st<4?1:p.z.length)&&(i==0||(k['g'+id]??-1)<S.tag||chance(.5))){k[id]=i+1;k['g'+id]=S.tag;return D(n,p.z[i])}
- const F=LAGE(id).filter(q=>!S.gehört[q]);if(F.length){const q=pick(F);S.gehört[q]=1;return D(n||'Passant',q)}return D(n||'Passant',pick(['Tag.',{b3:'Hi.',b7:'Hi.',pf:'Hi.',b1:'Tach.',b2:'Tach.',b6:'Tach.'}[id]||'Hallo.','Immer im Dienst, was?','Alles beim Alten. Also schlecht. Aber beim Alten.']))}
+ const F=LAGE(id).filter(q=>!S.gehört[q]);if(F.length){const q=pick(F);S.gehört[q]=1;return D(n||'Passant',q)}if(WIEDER[id])return D(n,folge('w_'+id,WIEDER[id]));return D(n||'Passant',pick(['Tag.',{b3:'Hi.',b7:'Hi.',pf:'Hi.',b1:'Tach.',b2:'Tach.',b6:'Tach.'}[id]||'Hallo.','Immer im Dienst, was?','Alles beim Alten. Also schlecht. Aber beim Alten.']))}

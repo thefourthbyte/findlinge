@@ -13,7 +13,7 @@ export function baueHand(r,mat,o,e,s,X,hs){const Hs=o.handschuh,g=hs*S*(Hs?1.045
   // Was im Ärmel steckt, gehört zum Unterarm: So sticht der Handansatz beim Abwinkeln nicht durch den Bund
   const q=clamp((.006-v[0])/.026,0,1);if(q>0){for(let a=0;a<4;a++)sw[i*4+a]*=1-q;let a=3;for(let b=0;b<4;b++)if(sw[i*4+b]<=.001){a=b;break}si[i*4+a]=r.k['ell'+e].i;sw[i*4+a]=q}}
  const I=[];for(let i=0;i<TR.length;i+=3){const[a,b,d]=[TR[i],TR[i+1],TR[i+2]];if(Hs&&a>=m)continue;s<0?I.push(a,d,b):I.push(a,b,d)}
- const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(p,3));q.setAttribute('normal',new T.BufferAttribute(no,3));q.setIndex(I);zeug(q,'#fff',{t:Hs?'leder':'haut'});q.attributes.color.array.set(c);q.attributes.normal.array.set(no);r.zuFest(mat,q,si,sw)}
+ const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(p,3));q.setAttribute('normal',new T.BufferAttribute(no,3));q.setIndex(I);zeug(q,'#fff',{t:Hs?o.hsart||'leder':'haut'});q.attributes.color.array.set(c);q.attributes.normal.array.set(no);r.zuFest(mat,q,si,sw)}
 // ---------- Haltungen ----------
 // 18 Werte: je Finger Grund-, Mittel-, Endgelenk (Beugung gegenüber der Ruheform), Daumen dreimal, Daumen vor die Handfläche, Spreizung, frei
 const RB=G.fb.map(b=>b.map(x=>x*Math.PI/180));
@@ -42,6 +42,8 @@ export const GRIFF={
  rund:R=>aus('r'+R.toFixed(3),()=>umgreife(rund(R,R>.026?.086:.083,R>.026?.16:.24,{daumen:{vor:R>.026?.95:.7}}))),
  // Papier, Mappe: gestreckte Finger dahinter, Daumen davor
  blatt:(dick=.002)=>aus('b'+dick,()=>{const o=[-.24,-.30,-.17,-.24,-.33,-.17,-.26,-.36,-.18,-.28,-.36,-.18,.20,.10,.05,.50,-.012,0];const p=o.slice(12,16),zi=lage(0,o.slice(0,3)),d0=G.fr[0][1]+G.dr[2]+dick;for(let w=0;w<40;w++){const D=lage(4,p);if(segAb(D[2],D[3],zi[0].clone().lerp(zi[1],.4),zi[2])<d0+.0008)break;p[0]+=.025;p[3]+=.006}o.splice(12,4,...p);return o}),
+ // Verletzter Unterarm im Ärmel, von unten gestützt: Er liegt der Länge nach in der Hand, der Daumen fasst vorn herum
+ arm:()=>aus('arm',()=>umgreife({c:[.070,0,.0128+.0505],u:[1,-.05,0],R:.0505,h:.3,max:[.8,.9,.6],von:[-.42,-.35,-.2],sp:.03,daumen:{vor:-.45,max:[.6,.7,.6]}})),
  // Kleines auf der offenen Hand
  schale:()=>[-.16,-.20,-.10,-.17,-.24,-.10,-.17,-.24,-.10,-.16,-.22,-.08,-.10,.05,.05,.18,.03,0],
  // Zwischen Daumen und zwei Fingerspitzen, wie eine Spritze oder ein Stift

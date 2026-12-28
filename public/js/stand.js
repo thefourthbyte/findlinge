@@ -5,7 +5,7 @@ const K='findlinge.v1.';export const mem={};
 const lies=k=>{try{return localStorage.getItem(K+k)??mem[k]??null}catch(e){return mem[k]??null}},schreib=(k,v)=>{mem[k]=v;try{v==null?localStorage.removeItem(K+k):localStorage.setItem(K+k,v)}catch(e){}};
 export const OPT=Object.assign({fein:1,ton:1,tempo:1},JSON.parse(lies('opt')||'{}'));export const optSpeichern=()=>schreib('opt',JSON.stringify(OPT));
 export const neu=(name,frau)=>({v:1,name,frau,ort:'praxis',x:5.5,z:4.6,raus:null,tag:0,ph:3,geld:420,kraft:85,fieber:0,team:[],stall:[],tot:[],inv:{futter:3,verband:2,notfall:2,kaffee:1},f:{},st:0,rel:{mira:30,juna:55,falk:45,voss:50,edda:15,robin:35,toni:0},kon:{},frak:{amt:10,nw:0,hege:0},lage:33,seuche:22,halt:40,beleg:[],akte:[],buch:{},seite:null,termin:[],tab:{},rech:0,mahn:0,sek:0,seed:rnd(1e6),news:[]});
-export const START=new Date(2036,10,3);export const datum=(t=S.tag)=>new Date(2036,10,3+t);
+export const START=new Date(2027,10,3);export const datum=(t=S.tag)=>new Date(2027,10,3+t);
 export const WT=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 export const datumText=(t,kurz)=>{const d=datum(t),w=WT[d.getDay()];return(kurz?w.slice(0,2):w)+', '+d.getDate()+'. '+MON[d.getMonth()]};
 export const stufe=m=>4+(S.stufe||0)*3+(m.b||0);

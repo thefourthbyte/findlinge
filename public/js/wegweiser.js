@@ -10,9 +10,9 @@ export function ziele(){const s=S.st,k=S.k||{},f=k.e||{},p=S.ph,fr=k.fr;
   if(f.fahrer!=9&&p>=2)o.push(L('landstrasse',42.4,14.8,'Der Laster'));if(f.wache!=9&&p==3)o.push(L('altlieske',16.4,11.8,'Nachtwache'));return o}
  if(s==5)return[L('amt',6,1.9,'Amt: Dr. Voss'),L('kraftwerk',34,20.2,'Neuwerk: Reiß'),L('insel',20.8,17.2,'Hege: Edda',EDDA())];
  if(s==6)return[!fr?S.seite=='nw'?L('insel',20.8,17.2,'Eddas Lager',EDL()):L('uebung',12.4,21.2,S.seite=='amt'?'Was die Bundeswehr kauft':'Objekt 4',PLATZ()):{amt:[0,L('rathaus',8.6,4.4,'Richterin Thiele'),L('amt',6,1.9,'Dr. Voss'),L('goernitz',9.4,16.2,'Veterinäramt')],nw:[0,L('kaltenbruck',27.4,17.2,'Rote Schleife'),L('kraftwerk',26.4,24.2,'Dr. Lindner'),L('kraftwerk',36.6,18,'Werkstor')],hege:[0,L('kirche',7.4,4.2,'Pfarrerin Lorenz'),L('insel',20.8,17.2,'Edda'),L('insel',20.8,17.2,'Edda')]}[S.seite]?.[fr]].filter(Boolean);
- if(s==7)return S.f.tor?[L('werk',8.8,3.8,'Labor')]:[L('kraftwerk',30,14.6,'Werkstor')];if(s==8)return[L('praxis',2.6,3.2,'Schlafen')];
+ if(s==7)return S.f.tor?[L('werk',8.8,3.8,'Labor')]:[L('kraftwerk',30,14.6,'Werkstor')];if(s==8)return[L('praxis',1.9,3.2,'Schlafen')];
  if(s==9){const q=ORTE.restloch.ding.find(g=>g[0]=='pumpe');return S.ort=='sohle3'?[L('sohle3',13,10,'Das Flöz')]:[L('restloch',q?.[1]??24,(q?.[2]??20)+.8,'Pumpe')]}
- if(s==10)return S.ort=='dresden'||S.ort=='landtag'?[L('landtag',8,3,'Anhörung')]:S.f.ruf===S.tag?[L('praxis',2.6,3.2,'Schlafen, morgen Anhörung')]:[L('kaltenbruck',19.4,21,'Nach Dresden')];
+ if(s==10)return S.ort=='dresden'||S.ort=='landtag'?[L('landtag',8,3,'Anhörung')]:S.f.ruf===S.tag?[L('praxis',1.9,3.2,'Schlafen, morgen Anhörung')]:[L('kaltenbruck',19.4,21,'Nach Dresden')];
  if(s==11){const d=k.d||{};return[!d.dorf&&L('gasthof',6.4,1.9,'Gabi'),!d.bruecke&&L('bruecke',16.6,11,'Demir'),!d.see&&L('restloch',24,22.6,'Am See'),!d.kind&&L('robin',4.4,5.6,'Robin und Juna')].filter(Boolean)}
  if(s==12)return[L('praxis',5.8,5.2,'Tisch decken')];return[]}
 // Nachbarschaft: Ausgänge, Türen, Kahn und Förderkorb
@@ -23,7 +23,7 @@ const kanten=o=>{if(!gebaut){gebaut=1;for(const q in ORTE)for(const b of ORTE[q]
  for(const b of d.bau||[])if(b[3]?.zu)K.push([b[3].zu,0,0,'tür',b]);for(const[a,b,x,z,t]of EX)if(a==o)K.push([b,x,z,t]);return K};
 // Erster Schritt vom jetzigen Ort zum nächsten Ziel, dazu die Zahl der Wege
 export function wohin(o,tür){const Z=ziele().filter(z=>!z.u);if(!Z.length)return null;const da=Z.filter(z=>z.ort==o);const spf=S;if(da.length){da.sort((a,b)=>Math.hypot(a.x-spf.x,a.z-spf.z)-Math.hypot(b.x-spf.x,b.z-spf.z));return{...da[0],hier:1,ziel:da[0].ort}}
- const V={[o]:null},Q=[o];while(Q.length){const a=Q.shift(),z=Z.find(q=>q.ort==a);if(z&&a!=o){let b=a;while(V[b][0]!=o)b=V[b][0];const k=V[b][1];let x=k[1],y=k[2];if(k[3]=='tür')[x,y]=[tür(k[4])[0],tür(k[4])[1]+.7];return{ort:a,x,z:y,n:z.n,art:k[3],ziel:a,über:b}}for(const k of kanten(a))if(!(k[0]in V)&&ORTE[k[0]]){V[k[0]]=[a,k];Q.push(k[0])}}return null}
+ const V={[o]:null},Q=[o];while(Q.length){const a=Q.shift(),z=Z.find(q=>q.ort==a);if(z&&a!=o){let b=a;while(V[b][0]!=o)b=V[b][0];const k=V[b][1];let x=k[1],y=k[2];if(k[3]=='tür'){const q=tür(k[4]);x=q[0]+.7*q[2];y=q[1]+.7*q[3]}return{ort:a,x,z:y,n:z.n,art:k[3],ziel:a,über:b}}for(const k of kanten(a))if(!(k[0]in V)&&ORTE[k[0]]){V[k[0]]=[a,k];Q.push(k[0])}}return null}
 export const außen=o=>{kanten('kaltenbruck');return ORTE[o]?.innen?hoch[o]||'kaltenbruck':o};
 // Genannte Orte kennt man beim Namen, auch wenn man noch nie dort war
 export const genannt=()=>[...new Set(ziele().flatMap(z=>z.u?.ge||[]))];
