@@ -5,8 +5,8 @@ import {SP,N,D,I,W,spiel,nach,he,geld,heute,merk} from './regie.js';import {NEBE
 const NASE=/wolf|hund|dachs|marder|luchs|otter|igel|fuchs|mull|ratte|wiesel/;
 const KANN={stein:m=>WESEN[m.a].el=='Erde',wasser:m=>WESEN[m.a].el=='Wasser',strom:m=>WESEN[m.a].el=='Strom',licht:m=>WESEN[m.a].el=='Glut',nase:m=>NASE.test(m.a),klein:m=>WESEN[m.a].hp<=46,ruhe:m=>m.spez=='ruhe'||m.v>=60};
 export const helfer=q=>S.team.find(m=>m.hp>0&&m.v>=25&&KANN[q](m));
-const mit=(q,ja,nein,k)=>{const m=helfer(q);return{t:m?ja(m):nein,k:m?k:({stein:'braucht ein Erdtier',wasser:'braucht ein Wassertier',strom:'braucht ein Tier mit Strom',licht:'braucht ein Tier, das glüht',nase:'braucht ein Tier mit guter Nase',klein:'braucht ein kleines Tier',ruhe:'braucht ein Tier, das dir vertraut'})[q],zu:m?0:'keins dabei'}};
-const froh=(m,n=5)=>{m.v=Math.min(100,m.v+n)};
+export const mit=(q,ja,nein,k)=>{const m=helfer(q);return{t:m?ja(m):nein,k:m?k:({stein:'braucht ein Erdtier',wasser:'braucht ein Wassertier',strom:'braucht ein Tier mit Strom',licht:'braucht ein Tier, das glüht',nase:'braucht ein Tier mit guter Nase',klein:'braucht ein kleines Tier',ruhe:'braucht ein Tier, das dir vertraut'})[q],zu:m?0:'keins dabei'}};
+export const froh=(m,n=5)=>{m.v=Math.min(100,m.v+n)};
 Object.assign(NEBEN,{
  sven:{n:'Sven',z:['','Robins neuer Freund heißt Sven. Juna will mit dir darüber reden.','Sven sitzt abends in der Bar im Bahnhofshotel. Allein.']},
  eltern:{n:'Elternabend',frist:4,z:['','Elternabend für Junas Klasse, abends im Rathaus von Kaltenbruck. Die Schule hat kein Heizöl. Du hast vier Tage.']},

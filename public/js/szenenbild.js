@@ -24,7 +24,7 @@ A('Dahinter hält ein Dienstwagen',()=>{const x=22.2,z=10.7;SP.parke('dienst',{a
 A('Dr. Voss zählt',()=>SP.ganz('ich','voss'));
 A('Sie erschrickt nicht. Sie nimmt die Tasche',()=>{const v=fig('voss');if(v)H.setz('ich',...H.frei([v.x+.3,v.z+1.3]))});
 A('Die Männer sehen dich und sehen',()=>{const v=fig('voss');if(v){H.setz('ich',...H.frei([v.x+.3,v.z+1.3]));SP.ganz('ich','voss')}});
-A('Auf dem Bild sieht man ihr',()=>{SP.trägt('ich','telefon');schau('ich',{d:1.6})});
+A('Auf dem Bild sieht man ihr',()=>{SP.holt('ich','telefon');schau('ich',{d:1.6})});
 A('Du räumst die Wand frei',()=>{const f=H.ich();leg('wand','wandzettel',[f.x+.2,.12]);SP.dreh('ich',[f.x,0]);SP.zeig([f.x,.3,1.55],{d:3.3,w:.32,h:.25,halt:3})});
 A('Du trittst zurück. Wer hat',()=>{const f=H.ich();SP.zeig([f.x,.3,1.55],{d:3.3,w:-.35,h:.25,halt:1})});
 A('Der Sitzungssaal ist eigentlich',()=>{const f=fig('thiele');if(f)tisch('rt','klapptisch',[f.x+Math.sin(f.r)*.85,f.z+Math.cos(f.r)*.85],[['akte',-.4,0],['ordner',-.38,.02,.03],['brief',.1,.1]],f.r);const q=H.auf('rt');if(q){sitz('thiele',[f.x,f.z],f.r,'stuhl');tier('art1','findel',[q[0]+.45,q[1]],{y:.76,s:.3})}SP.ganz('ich','thiele')});
@@ -71,7 +71,7 @@ A('Beide sehen dich an.',()=>{SP.dreh('edda','ich');SP.dreh('kito','ich');SP.gan
 A('Die Pakete versinken',()=>{SP.nimm('sb_sp');SP.ganz('edda','kito')});
 A('Es ist die unheldenhafteste',()=>{SP.nimm('sb_sp');SP.trägt('ich','eimer',{arm:1,r:0,y:.86});SP.trägt('kito','eimer',{arm:1,r:0,y:.86});SP.ganz('ich','kito')});
 A('Gegen fünf hustet die erste',()=>{SP.trägt('ich');SP.trägt('kito');steh('ich',2);steh('kito',2);SP.ganz('ich','kito')});
-A('In der Nacht vibriert dein Telefon',()=>{steh('ich');steh('kito');SP.trägt('ich','telefon');schau('ich',{d:1.7})});
+A('In der Nacht vibriert dein Telefon',()=>{steh('ich');steh('kito');SP.holt('ich','telefon');schau('ich',{d:1.7})});
 A('Der Nebel steht so dicht',()=>{const f=H.ich();mann('kito','aktivist',p(1.5,1.4));mann('hg1','frau2',p(2.3,-1.4));mann('hg2','mann1',p(2.8,.3));['moosreh','fliessotter','harzigel','birkhirsch','moorunke'].forEach((a,i)=>tier('lt'+i,a,p(1+i*.5,i%2?-2.2:2.4)));SP.zeig([f.x,f.z,.9],{d:6.4,w:.4,h:2.1})});
 A('Dreiundzwanzig Tiere in zwei Kähnen',()=>{const f=H.ich();for(let i=0;i<4;i++)SP.dreh('lt'+i,[14,7]);SP.zeig('lt1',{d:4.4,h:1.6})});
 A('Drei von euch bleiben am Feuer',()=>{steh('kito',2);steh('hg1',2);steh('hg2',2);SP.ganz('kito','hg1')});

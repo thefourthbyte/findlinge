@@ -29,6 +29,16 @@ const ST={ // g Grundton, t Tempo, s Skala, stil im gemischten Modus, bes = fest
  bruecke:{g:35,t:58,s:PHR,stil:'orch',d:.7,A:{m:['horn'],t:['glas'],f:['tremolo','bratschen'],b:['bass'],r:'pauken'},B:{m:['cello'],t:['klavier'],f:['tremolo'],r:'puls'}},
  kraftwerk:{g:36,t:84,s:PHR,stil:'puls',A:{m:['klarinette'],t:['klavier'],f:['tremolo']},B:{m:['horn','cello'],t:['glas'],f:['geigen','bratschen'],r:'pauken'}},
  uebung:{g:38,t:92,s:MOLL,stil:'puls',d:.8,A:{m:['horn'],t:['pizz'],f:['cello'],r:'puls'},B:{m:['floete'],t:['harfe'],f:['tremolo'],r:'pauken'}},
+ teiche:{g:41,t:58,s:DOR,stil:'nord',d:.65,A:{m:['klarinette','floete'],t:['harfe'],f:['bratschen'],b:['bass'],r:0},B:{m:['psalter','cello'],t:['glas'],f:['tremolo'],r:'leise'}},
+ forst:{g:36,t:52,s:DOR,stil:'nord',d:.7,A:{m:['horn','floete'],t:['klavier'],f:['cello','bratschen']},B:{m:['blockfloete'],t:['hackbrett','harfe'],f:['orgel'],r:'leise'}},
+ kippe:{g:43,t:62,s:MIX,stil:'nord',d:.65,A:{m:['klavier'],t:['pizz','glas'],f:['bratschen'],b:['pizz'],r:0},B:{m:['klarinette','psalter'],t:['klavier'],f:['tremolo'],r:'puls'}},
+ aue:{g:43,t:74,s:MIX,stil:'sage',d:.8,A:{m:['mundharmonika','blockfloete'],t:['hackbrett','pizz'],f:['bratschen'],b:['pizz'],r:'hand'},B:{m:['violine'],t:['harfe'],f:['cello','orgel'],r:0}},
+ kohlebahn:{g:38,t:78,s:MOLL,stil:'puls',d:.7,A:{m:['mundharmonika'],t:['pizz','klavier'],f:['tremolo'],b:['pizz'],r:'puls'},B:{m:['klarinette','cello'],t:['glas'],f:['bratschen'],r:'ticken'}},
+ luch:{g:34,t:46,s:PHR,stil:'nord',d:.6,A:{m:['psalter','floete'],t:['glas'],f:['tremolo','orgel'],r:0},B:{m:['cello'],t:['harfe'],f:['orgel','bratschen'],r:'leise'},hall:1.4},
+ kante:{g:36,t:44,s:MOLL,stil:'orch',d:.6,A:{m:['horn','cello'],t:['klavier'],f:['cello','bratschen'],r:0},B:{m:['violine'],t:['glas'],f:['geigen','tremolo'],r:'pauken'},hall:1.5},
+ sandkrug:{g:45,t:68,s:DOR,stil:'nord',d:.75,A:{m:['mundharmonika','klavier'],t:['pizz'],f:['bratschen'],b:['pizz'],r:'hand'},B:{m:['klarinette'],t:['klavier'],f:['tremolo'],r:'puls'}},
+ ring:{g:36,t:88,s:PHR,stil:'puls',d:.75,A:{m:['horn'],t:['klavier'],f:['tremolo'],r:'pauken'},B:{m:['cello'],t:['pizz'],f:['bratschen','cello'],r:'puls'}},
+ neisse:{g:41,t:60,s:DOR,stil:'nord',d:.7,A:{m:['violine','klarinette'],t:['harfe'],f:['cello'],b:['bass'],r:0},B:{m:['mundharmonika','klavier'],t:['glas','pizz'],f:['tremolo','bratschen'],r:'leise'}},
  dresden:{g:40,t:64,s:MOLL,stil:'orch',A:{m:['geigen','horn'],t:['harfe'],f:['geigen','bratschen','cello'],r:'pauken'},B:{m:['klavier'],t:['klarinette'],f:['cello'],r:0}},
  heide:{g:36,t:54,s:DOR,stil:'nord',A:{m:['cello','floete'],t:['glas','klavier'],f:['bratschen','cello']},B:{m:['floete','blockfloete'],t:['harfe'],f:['orgel'],r:'hand'}},
  hochwald:{g:38,t:70,s:DOR,stil:'sage',A:{m:['violine','psalter'],t:['hackbrett','harfe'],f:['orgel','bratschen']},B:{m:['blockfloete','cello'],t:['glas','harfe'],f:['cello'],r:'leise'}},
@@ -49,7 +59,7 @@ const LEIT={
  sage:{a:[[4,.75],[5,.25],[4,1],[2,1],[0,1],[1,.75],[2,.25],[1,1],[-1,2]],b:[[4,.75],[5,.25],[7,1],[6,1],[4,1],[2,1],[1,1],[0,2]],h:[0,3,6,0]},
  mira:{a:[[0,1],[4,2],[3,1],[2,1.5],[1,.5],[2,2]],b:[[0,1],[5,2],[4,1],[2,1],[1,1],[0,2]],h:[0,5,2,4]},
  tessa:{a:[[7,3],[6,1],[4,3],[3,1]],b:[[2,3],[1,1],[0,4]],h:[0,5,1,4]}};
-const LORT={titel:'findling',kaltenbruck:'findling',heim:'mira',praxis:'mira',nahe:'mira',gasthof:'sage',hochwald:'sage',insel:'sage',goernitz:'amt',amt:'amt',rathaus:'amt',landtag:'amt',dresden:'amt',kraftwerk:'neuwerk',werk:'neuwerk',sohle3:'tessa',restloch:'findling',altlieske:'juna',sued:'juna',heide:'falk',uebung:'tessa',bruecke:'tessa',landstrasse:'falk',boss:'findling',mensch:'falk',kampf:'findling'};
+const LORT={titel:'findling',kaltenbruck:'findling',heim:'mira',praxis:'mira',nahe:'mira',gasthof:'sage',hochwald:'sage',insel:'sage',goernitz:'amt',amt:'amt',rathaus:'amt',landtag:'amt',dresden:'amt',kraftwerk:'neuwerk',werk:'neuwerk',sohle3:'tessa',restloch:'findling',altlieske:'juna',sued:'juna',heide:'falk',uebung:'tessa',bruecke:'tessa',landstrasse:'falk',teiche:'findling',forst:'falk',kippe:'findling',aue:'sage',kohlebahn:'neuwerk',luch:'sage',kante:'juna',sandkrug:'falk',ring:'tessa',neisse:'mira',boss:'findling',mensch:'falk',kampf:'findling'};
 const LPERS={falk:'falk',juna:'juna',robin:'juna',mira:'mira',voss:'amt',krahl:'amt',reiss:'neuwerk',forscher:'neuwerk',thaden:'neuwerk',edda:'sage',toni:'sage',noack:'sage',poeschel:'sage',fischer:'sage',lorenz:'sage',demir:'tessa',gabi:'sage'};
 // ---------- Szenen: legen sich für eine Weile über die Musik des Ortes ----------
 // i Anfangsspannung, z Zielspannung, dauer in Sekunden, fx erster Akzent

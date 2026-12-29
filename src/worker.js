@@ -1,29 +1,46 @@
 // Findlinge auf Cloudflare: liefert das Spiel aus und speichert Spielstände je Passkey.
 // Kein Konto, keine E-Mail. Daten liegen in einem Durable Object (SQLite), das beim ersten Deploy von selbst entsteht.
+// Schutz: Anmeldung nur mit Passkey, Sitzung im HttpOnly-Cookie, Schreiben nur von der eigenen Seite, Bremse je Adresse,
+// auf Wunsch ein Zugangscode für neue Passkeys (in Cloudflare als Geheimnis ZUGANG anlegen).
 const TE = new TextEncoder();
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 const ub = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const zufall = n => b64(crypto.getRandomValues(new Uint8Array(n)));
 const sha = async d => new Uint8Array(await crypto.subtle.digest('SHA-256', d));
-const antwort = (o, status = 200, kopf = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...kopf } });
+const antwort = (o, status = 200, kopf = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; frame-ancestors 'none'", 'referrer-policy': 'no-referrer', ...kopf } });
 const TAGE = 180 * 864e5;
+// Vergleich ohne Zeitunterschied, damit sich ein Code nicht Zeichen für Zeichen erraten lässt
+const gleich = async (a, b) => { const [x, y] = await Promise.all([sha(TE.encode(String(a))), sha(TE.encode(String(b)))]); let d = 0; for (let i = 0; i < 32; i++) d |= x[i] ^ y[i]; return d === 0; };
 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    if (!['GET', 'POST'].includes(req.method)) return antwort({ fehler: 'Nicht erlaubt' }, 405);
     if (req.method === 'POST' && req.headers.get('origin') !== url.origin) return antwort({ fehler: 'Falsche Herkunft' }, 403);
+    if (req.method === 'POST' && Number(req.headers.get('content-length') || 0) > 200000) return antwort({ fehler: 'Zu groß' }, 413);
     return env.TRESOR.get(env.TRESOR.idFromName('findlinge')).fetch(req);
   },
 };
 
 export class Tresor {
-  constructor(ctx) {
+  constructor(ctx, env) {
+    this.env = env;
+    this.takt = new Map();
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS schluessel(id TEXT PRIMARY KEY, nutzer TEXT, spki TEXT, alg INTEGER, zaehler INTEGER);
       CREATE TABLE IF NOT EXISTS stand(nutzer TEXT, platz INTEGER, t INTEGER, s TEXT, PRIMARY KEY(nutzer, platz));
       CREATE TABLE IF NOT EXISTS sitzung(id TEXT PRIMARY KEY, nutzer TEXT, bis INTEGER);
       CREATE TABLE IF NOT EXISTS frage(id TEXT PRIMARY KEY, nutzer TEXT, bis INTEGER);`);
+  }
+  // Bremse: höchstens n Anfragen je Minute und Adresse. Steht nur im Arbeitsspeicher, wird nicht gespeichert
+  zuviel(req, art, n) {
+    const j = Date.now(), k = art + (req.headers.get('cf-connecting-ip') || '');
+    if (this.takt.size > 5000) this.takt.clear();
+    const L = (this.takt.get(k) || []).filter(t => j - t < 6e4);
+    if (L.length >= n) return true;
+    L.push(j); this.takt.set(k, L);
+    return false;
   }
   eins(q, ...a) { return [...this.sql.exec(q, ...a)][0]; }
   async nutzer(req) {
@@ -44,7 +61,8 @@ export class Tresor {
   frage(nutzer) {
     const f = zufall(32);
     this.sql.exec('DELETE FROM frage WHERE bis<?', Date.now());
-    if (this.eins('SELECT COUNT(*) n FROM frage').n > 500) throw new Error('Zu viele Anfragen');
+    // Eine Flut fremder Anfragen darf niemanden aussperren: Die ältesten fallen heraus
+    this.sql.exec('DELETE FROM frage WHERE id NOT IN (SELECT id FROM frage ORDER BY bis DESC LIMIT 2000)');
     this.sql.exec('INSERT INTO frage VALUES(?,?,?)', f, nutzer, Date.now() + 3e5);
     return f;
   }
@@ -55,12 +73,13 @@ export class Tresor {
     this.sql.exec('DELETE FROM frage WHERE id=?', String(c.challenge));
     if (!f || c.type !== typ || c.origin !== url.origin) throw new Error('Anmeldung abgelaufen');
     const auth = ub(b.auth), rp = await sha(TE.encode(url.hostname));
-    if (auth.length < 37 || !rp.every((v, i) => v === auth[i]) || !(auth[32] & 1)) throw new Error('Passkey passt nicht zu dieser Adresse');
+    if (auth.length < 37 || !rp.every((v, i) => v === auth[i]) || (auth[32] & 5) !== 5) throw new Error('Passkey passt nicht zu dieser Adresse');
     return { f, roh, auth, zaehler: new DataView(auth.buffer).getUint32(33) };
   }
   async fetch(req) {
     const url = new URL(req.url), p = url.pathname.slice(5);
     try {
+      if (this.zuviel(req, 'alle', 240) || /^(neu|login)/.test(p) && this.zuviel(req, 'tor', 30)) return antwort({ fehler: 'Zu viele Anfragen. Warte eine Minute.' }, 429, { 'retry-after': '60' });
       let b = {};
       if (req.method === 'POST') {
         const t = await req.text();
@@ -77,6 +96,10 @@ export class Tresor {
       }
       if (p === 'neu' && req.method === 'POST') {
         if (this.eins('SELECT COUNT(*) n FROM schluessel').n >= 100) return antwort({ fehler: 'Keine neuen Passkeys mehr möglich' }, 403);
+        if (this.env.ZUGANG && !ich && !await gleich(b.code || '', this.env.ZUGANG)) {
+          if (b.code && this.zuviel(req, 'code', 5)) return antwort({ fehler: 'Zu viele Versuche. Warte eine Minute.' }, 429);
+          return antwort({ fehler: b.code ? 'Der Code stimmt nicht' : 'Hier braucht ein neuer Passkey einen Zugangscode' }, 403);
+        }
         const nutzer = ich || zufall(16);
         return antwort({ frage: this.frage(nutzer), nutzer });
       }

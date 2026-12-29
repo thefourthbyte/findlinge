@@ -1,6 +1,6 @@
 // Grundlagen: Zufall, Farben, kantige Körper aus Ringen
-import * as T from 'three';
-import {mergeGeometries} from '../vendor/BufferGeometryUtils.js';
+import * as T from '../vendor/three.module.min.js';
+import {mergeGeometries} from './formen.js';
 export {T,mergeGeometries};
 let seed=7;export const saat=n=>{seed=(n%2147483646)+1};
 export const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647},rr=(a,b)=>a+(b-a)*R(),pickS=a=>a[Math.floor(R()*a.length)];
@@ -25,7 +25,7 @@ export const spikes=(n,fn,col,len=.09,wd=.018)=>{const g=[];for(let i=0;i<n;i++)
 // Material. Sicht: vor der Spielfigur stehende Dinge lösen sich in einem Raster auf
 export const SICHT={pc:{value:new T.Vector2(-999,-999)},pd:{value:0},pr:{value:120}};
 const frei=m=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,SICHT);s.fragmentShader='uniform vec2 pc;uniform float pd,pr;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{float dz=pd-vViewPosition.z;float q=distance(gl_FragCoord.xy,pc)/pr;if(pd>1.&&vViewPosition.z<pd*.6){float th=fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))));if(th>smoothstep(pd*.42,pd*.6,vViewPosition.z)*.9)discard;}if(dz>1.1&&q<1.){float th=fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))));if(th>smoothstep(.6,1.,q)*.94+.015)discard;}}')};return m};
-const std=(o,f=1)=>{const m=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85,...o});return f?frei(m):m};
+export const sieb=frei;const std=(o,f=1)=>{const m=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85,...o});return f?frei(m):m};
 export const M={leucht:new T.MeshStandardMaterial({color:'#7ff0d8',emissive:'#3fd0b4',emissiveIntensity:1.8,flatShading:true}),harz:new T.MeshStandardMaterial({color:'#e8a03c',emissive:'#b8641a',emissiveIntensity:.8,roughness:.2,flatShading:true}),eis:new T.MeshStandardMaterial({color:'#dff2f8',emissive:'#7ab8cc',emissiveIntensity:.5,roughness:.15,flatShading:true}),glatt:new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),glattn:new T.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.05}),mat:std({},0),nass:std({roughness:.42,metalness:.05},0),welt:std({}),weltn:std({roughness:.5}),boden:std({roughness:.74},0),pflanze:frei(new T.MeshStandardMaterial({roughness:.95,side:T.DoubleSide})),
   glut:new T.MeshStandardMaterial({color:'#ff6a1e',emissive:'#ff5a12',emissiveIntensity:2.2,flatShading:true}),strom:new T.MeshStandardMaterial({color:'#8fe6ff',emissive:'#58c8ff',emissiveIntensity:2.2,flatShading:true}),gift:new T.MeshStandardMaterial({color:'#b8e07a',emissive:'#8fc443',emissiveIntensity:1.5,flatShading:true}),
   fenster:frei(new T.MeshStandardMaterial({color:'#20262b',emissive:'#ffab4d',emissiveIntensity:1.7,roughness:.4})),scheibe:frei(new T.MeshStandardMaterial({color:'#1b2329',roughness:.18,metalness:.5})),neon:new T.MeshStandardMaterial({color:'#dfeef2',emissive:'#cfe8f0',emissiveIntensity:1.6}),rot:new T.MeshStandardMaterial({color:'#c02a18',emissive:'#ff3a1a',emissiveIntensity:1.8})};

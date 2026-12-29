@@ -1,5 +1,5 @@
 // Gesprochene Zeilen. Der Dateiname ergibt sich aus Person und Text; fehlt eine Aufnahme, bleibt es still
-import {TON} from './ton.js';import {S} from './stand.js';import {PERS} from './regie.js';import {DA,WER,STAND} from './stimmliste.js';
+import {TON} from './ton.js';import {S} from './stand.js';import {PERS} from './regie.js';import {DA,WER} from './stimmliste.js';import {stimmUrl} from './offline.js';
 let T8;const crc=t=>{if(!T8){T8=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T8[i]=c>>>0}}let c=-1;for(const b of new TextEncoder().encode(t))c=T8[(c^b)&255]^(c>>>8);return((c^-1)>>>0).toString(16).padStart(8,'0')};
 let NAM;const KURZ={'Dr. Voss':'voss',Mira:'mira',Falk:'falk',Barfrau:'barfrau','Der Wassermann':'wassermann',Soldat:'soldat',Wache:'wache',Einsatzleitung:'posten','Die Mittagsfrau':'mittag'};const wer=n=>{if(!n)return null;if(n==S.name)return S.frau?'ichf':'ichm';NAM=NAM||{...Object.fromEntries(Object.entries(PERS).map(([k,v])=>[v,k])),...KURZ,...WER};const w=NAM[n.replace(/, Telefon$/,'')]||null;return w=='robin'?(S.frau?'robinm':'robinw'):w};
 const vor=new Map(),da=new Set(),pak=new Map();const an=()=>TON.c&&TON.an&&TON.c.state=='running';let fern=0;
@@ -9,7 +9,7 @@ export const STIMME={
  schluessel:(t,n)=>{const w=wer(n);if(!w)return null;const c=crc(t);return DA[w]?.[c]?w+'_'+c:null},
  hole(k){if(!vor.has(k))vor.set(k,(async()=>{const[w,c]=k.split('_'),[a,n]=DA[w][c],b=(await this.paket(w)).slice(a,a+n);return new Promise((ok,no)=>TON.c.decodeAudioData(b,x=>{da.add(k);ok(x)},no))})().catch(()=>{vor.delete(k);return null}));if(vor.size>24){const x=vor.keys().next().value;vor.delete(x);da.delete(x)};return vor.get(k)},
  // Alle Zeilen einer Person liegen in einer Datei und werden beim Betreten des Ortes geholt
- paket(w){if(!pak.has(w))pak.set(w,fetch(new URL('../stimme/'+w+'.mp3?v='+STAND,import.meta.url)).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).catch(e=>{pak.delete(w);throw e}));return pak.get(w)},
+ paket(w){if(!pak.has(w))pak.set(w,fetch(stimmUrl(w)).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).catch(e=>{pak.delete(w);throw e}));return pak.get(w)},
  vorab(L){for(let w of L){if(w=='ich')w=S.frau?'ichf':'ichm';if(w=='robin')w=S.frau?'robinm':'robinw';if(DA[w])this.paket(w).catch(()=>{})}},
  ferne(){if(fern)return;fern=1;setTimeout(async()=>{for(let w of FERN){if(w=='robin')w=S.frau?'robinm':'robinw';if(DA[w])await this.paket(w).catch(()=>{fern=0})}},1200)},
  // Wartet, bis der Satz gesprochen werden kann, damit Sprechblase und Stimme zusammen beginnen. null: nichts zu warten

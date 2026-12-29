@@ -9,14 +9,14 @@ export const STEUER=[
  {n:'Querformat',k:'Bild wie im Kino, auch bei gesperrter Drehung. Links laufen, rechts handeln.'}];
 const R=46;let fin=null;
 export function steuerung({frei,tipp,tu,menü,karte,runter,hoch}){
- const sc=$('sc'),st=$('stick'),kn=$('knauf'),art=()=>OPT.steuer|0;
+ const sc=$('sc'),st=$('stick'),kn=$('knauf'),art=()=>document.body.classList.contains('pc')?1:OPT.steuer|0;
  const zeig=(x,y)=>{st.hidden=false;st.style.left=x+'px';st.style.top=y+'px';kn.style.transform='translate(-50%,-50%)'};
  const los=()=>{fin=null;STICK.an=false;STICK.x=STICK.z=0;if(art()!=3)st.hidden=true;else kn.style.transform='translate(-50%,-50%)'};
- const dreh=()=>document.body.classList.contains('quer'),punkt=(cx,cy)=>{const r=sc.getBoundingClientRect(),g={width:sc.clientWidth,height:sc.clientHeight};return dreh()?[cy-r.top,r.right-cx,g]:[cx-r.left,cy-r.top,g]},lage=e=>punkt(e.clientX,e.clientY);
+ const dreh=()=>document.body.classList.contains('quer'),punkt=(cx,cy)=>{const r=sc.getBoundingClientRect(),g={width:sc.clientWidth,height:sc.clientHeight};const s=window.SK||1;return dreh()?[cy-r.top,r.right-cx,g]:[(cx-r.left)/s,(cy-r.top)/s,g]},lage=e=>punkt(e.clientX,e.clientY);
  const bewege=(x,y)=>{let dx=x-fin.x,dy=y-fin.y;const d=Math.hypot(dx,dy);if(d>8)fin.zieht=1;if(!fin.zieht)return;const m=Math.min(1,d/R);if(d>R){ // Mittelpunkt wandert mit, damit der Daumen nie am Anschlag klebt
    if(d>R*1.35&&art()!=3){const u=d-R*1.35;fin.x+=dx/d*u;fin.y+=dy/d*u;st.style.left=fin.x+'px';st.style.top=fin.y+'px'}dx*=R/d;dy*=R/d}
   STICK.an=m>.16;STICK.x=dx/R;STICK.z=dy/R;kn.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;st.classList.toggle('ren',m>.93)};
- sc.addEventListener('pointerdown',e=>{if(!frei()||fin||e.target.closest('#hinw,#ecke,#weg,#pad button,#kreuz,.op,#txt'))return;const[x,y,r]=lage(e),a=art();
+ sc.addEventListener('pointerdown',e=>{if(!frei()||fin||e.button>0||e.target.closest('#hinw,#ecke,#weg,#pad button,#kreuz,.op,#txt'))return;const[x,y,r]=lage(e),a=art();
   fin={id:e.pointerId,x,y,x0:x,y0:y,t:performance.now(),cx:e.clientX,cy:e.clientY};
   if(a==1){tipp(x,y,r,false);fin.wdh=setInterval(()=>{if(fin&&frei()&&performance.now()-fin.t>260)tipp(fin.mx??x,fin.my??y,r,true)},160);return}
   if(a==2){fin.nurtipp=1;return}
@@ -26,7 +26,7 @@ export function steuerung({frei,tipp,tu,menü,karte,runter,hoch}){
  const ende=e=>{if(!fin||e.pointerId!=fin.id)return;const f=fin,[x,y,r]=lage(e);clearInterval(f.wdh);if(art()==1&&performance.now()-f.t>420){PFAD.length=0;PFAD.dann=null}los();if(e.type=='pointerup'&&art()!=1&&!f.zieht&&performance.now()-f.t<300&&frei()&&(art()!=2||Math.hypot(x-f.x0,y-f.y0)<18))tipp(x,y,r,false,art()!=2)};
  for(const n of['pointerup','pointercancel'])addEventListener(n,ende);
  $('hinw').addEventListener('click',e=>{e.stopPropagation();tu()});$('zuk').addEventListener('click',karte);$('zum').addEventListener('click',menü);
- const stell=()=>{window.LAGE();document.body.dataset.steuer=art();if(art()==3){zeig(sc.clientWidth-84,sc.clientHeight-92)}else if(!fin)st.hidden=true};stell();addEventListener('resize',stell);
+ const stell=()=>{window.LAGE();document.body.dataset.steuer=OPT.steuer|0;if(art()==3){zeig(sc.clientWidth-84,sc.clientHeight-92)}else if(!fin)st.hidden=true};stell();addEventListener('resize',stell);
  // Verdeckt ein Gespräch die Steuerung, tritt sie zurück
  return{stell,dialog(an){if(document.body.classList.contains('dialog')!=an){document.body.classList.toggle('dialog',an);if(an&&fin){clearInterval(fin.wdh);los()}}}}}
 // Kürzester Weg auf einem Raster (sonst halbe Meter)

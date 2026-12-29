@@ -60,3 +60,21 @@ export function figurenL(o){const s=S.st,p=S.ph,L=[],F=(id,l,x,z,r,x2={})=>L.pus
  if(o=='sued'&&s!=3)F('sd1','samira',...PLATZ.sd1,2,{lauf:1});
  return L}
 export const PLATZ={go1:[42.2,10.8],go2:[31,22.4],go3:[12,17],kb1:[39.8,17],kb2:[15.6,18.4],hw1:[37,11.6],sd1:[25,19]};
+// Leute unterwegs, an den Straßen zwischen den Orten
+Object.assign(LEUTE,{
+ kretsch:{jacke:'arbeit',hosen:'arbeit',hose:'#3f4a3a',schuhe:'gummi',schuh:'#2f3a30',pulli:1,schnitt:0,bartl:1.0,w:1.12,taille:.206,saum:.84,mantel:'#3f4a3a',hemd:'#a8583a',guertel:0,haut:'#c08468',haar:'#a8a298',bart:'#b0a89c',muetze:'#4a4a3a'},
+ dani:{jacke:'arbeit',hosen:'jeans',hose:'#2f3a4c',schuhe:'sneaker',schuh:'#d8d4c8',pulli:1,frau:1,w:.96,taille:.166,s:.96,saum:.82,mantel:'#a83a2a',hemd:'#23262a',guertel:0,haut:'#c99a80',haar:'#7a2f24',fr:'zopf'},
+ hanschke:{jacke:'mantel',hosen:'stoff',hose:'#4a4440',schuhe:'halb',frau:1,w:.9,taille:.168,s:.86,saum:.5,mantel:'#6a3a44',hemd:'#ece4d4',guertel:'#4e2a32',haut:'#d2ac96',haar:'#e4e0d8',fr:'dutt',brille:1,schal:'#c9b88a'},
+ nowotnik:{fernglas:[[.079,1.29],[.079,1.38],[.083,1.45,.088],[.089,1.505,.035],[.084,1.525,-.035],[.052,1.515,-.088],[0,1.508,-.108]],jacke:'parka',hosen:'stoff',hose:'#4a4a3c',schuhe:'wander',pulli:1,schnitt:0,bartl:.8,w:.96,taille:.178,s:.97,saum:.7,mantel:'#5a6248',hemd:'#8a8a78',guertel:0,haut:'#c0927a',haar:'#d4d0c8',bart:'#d8d4cc',muetze:'#4a5038'},
+ elli:{jacke:'strick',hosen:'stoff',hose:'#33383f',schuhe:'halb',frau:1,w:1.08,taille:.204,s:.95,saum:.76,mantel:'#c05a3a',hemd:'#f0e8d8',guertel:0,schürze:'#e4dcc8',haut:'#d0a088',haar:'#c9a060',fr:'dutt'},
+ fine:{jacke:'regen',hosen:'arbeit',hose:'#4a5240',schuhe:'gummi',schuh:'#5a3a2a',pulli:1,frau:1,w:.9,taille:.152,s:.97,saum:.7,mantel:'#c9a03a',hemd:'#5a6a7a',guertel:0,haut:'#cb9c80',haar:'#8a4a2a',fr:'zopf',muetze:'#3f5a5a'},
+ quast:{jacke:'mantel',hosen:'stoff',hose:'#5a5444',schuhe:'wander',schnitt:0,bartl:.5,w:.92,taille:.166,s:.98,saum:.6,mantel:'#8a7a5a',hemd:'#dcd8c8',krawatte:'#5a3a2a',haut:'#caa08a',haar:'#dcd8d0',bart:'#dcd8d0',fr:'kranz',brille:1},
+ kunze:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',pulli:0,schnitt:0,bartl:.9,w:1.16,taille:.214,saum:.84,mantel:'#454b38',hose:'#454b38',zu:1,schürze:'#d8d4c8',haut:'#c88c72',haar:'#5a4030',bart:'#6a4a36',muetze:'#3f4534'},
+ lippert:{jacke:'strick',hosen:'stoff',hose:'#5a5648',schuhe:'clog',schuh:'#3f6a4a',schnitt:0,bartl:.3,w:1.02,taille:.194,s:.98,saum:.76,mantel:'#4f6a5a',hemd:'#d8c8a0',guertel:0,haut:'#cf9a80',haar:'#b8b2a8',fr:'kranz',brille:1},
+ // Polnisches Heer: kräftiges Grün, eigener Zuschnitt
+ mazur:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',schnitt:0,bartl:1.0,w:1.16,taille:.2,s:1.02,saum:.84,mantel:'#4a5a34',hose:'#4a5a34',weste:'#39442a',zu:1,haut:'#b9826a',haar:'#4a3a2e',bart:'#4e3c30',helm:'#46552f',gewehr:1},
+ baran:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',schnitt:1,bartl:.8,w:1.12,taille:.196,s:1.0,saum:.84,mantel:'#4a5a34',hose:'#4a5a34',weste:'#39442a',zu:1,haut:'#c4937c',haar:'#8a6a44',bart:'#8a6a48',helm:'#46552f',gewehr:1},
+ plsoldat:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',schnitt:1,bartl:.5,w:1.08,saum:.84,mantel:'#4a5a34',hose:'#4a5a34',weste:'#39442a',zu:1,haut:'#b98a72',haar:'#2a2220',bart:'#2e2623',helm:'#46552f',gewehr:1},
+ plsoldat2:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',schnitt:0,bartl:1.2,w:1.18,taille:.21,s:1.03,saum:.84,mantel:'#4a5a34',hose:'#4a5a34',weste:'#39442a',zu:1,haut:'#c08a74',haar:'#6a4a34',bart:'#7a5a40',helm:'#46552f'},
+ wilk:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',schnitt:1,w:.98,taille:.168,s:.98,saum:.84,mantel:'#4a5a34',hose:'#4a5a34',zu:1,haut:'#d0a48c',haar:'#a8804a',muetze:'#46552f'},
+});

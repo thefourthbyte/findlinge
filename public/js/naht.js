@@ -58,7 +58,8 @@ const tuchBild=()=>{const c=document.createElement('canvas');c.width=2048;c.heig
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 const webe=()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#777';g.fillRect(0,0,64,64);for(let i=0;i<64;i+=4)for(let j=0;j<64;j+=4){g.fillStyle=(i+j)/4&1?'#999':'#555';g.fillRect(i,j,3,3)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(60,44);return t};
 class Hand{constructor(e,o,griff,u,c,ärmel){const r=this.r=new Rig(),s=e=='L'?-1:1;this.e=e;r.kn('ell'+e,null,0,1.135,-.004).kn('hand'+e,'ell'+e,0,.885,.008);const g=o.frau?.9:1;this.g_=g;handKnochen(r,e,s,0,g);baueHand(r,stoffM,o,e,s,0,g);
-  if(ärmel){for(const[c1,y0,y1,R,k,t]of ärmel)r.zu(stoffM,zeug(gitter(40,16,(a,b)=>{const w=a*2*PI,f=1+k*(.05*sin(w*3+b*7)+.035*sin(b*19+w*2)),q=R*(1+.10*(1-b))*f;return[cos(w)*q*1.12,mi(y0,y1,b),.006+sin(w)*q*.92]},1),c1,{t,k:.4}),'ell'+e)}
+  // Unterarm ohne Lücke: Stulpe des Handschuhs mit Rollrand, Haut, hochgeschobener Ärmel. q: Radius nach Höhe, dazu Falten
+  if(ärmel)for(const{c:c1,t,y0,y1,R,f,n=22,e:fl=()=>.86}of ärmel)r.zu(stoffM,zeug(gitter(56,n,(a,b)=>{const w=-a*2*PI,y=mi(y0,y1,b),q=(R(b)+(f?f(w,b):0))*g;return[cos(w)*q*fl(b),y,.010-.004*st(.93,1.05,y)+sin(w)*q]},1),c1,{t,k:.35}),'ell'+e);
   this.o=r.fertig();this.o.traverse(m=>{m.castShadow=m.receiveShadow=true;m.frustumCulled=false});this.u={hg:g};bewegeHand(r,this.u,e,griff,1,1);this.c=handOrt(c,g,e);const a=handAchse(u,e),b=handAchse([0,0,1],e);b.addScaledVector(a,-b.dot(a)).normalize();this.M=new T.Matrix4().makeBasis(a,b,V().crossVectors(a,b)).invert();this.q=new T.Quaternion();this.m=new T.Matrix4()}
  // P Griffpunkt, A Werkzeugachse (vom Griff zur Spitze), I wohin die Handfläche zeigen soll
  setz(P,A,I){const a=A.clone().normalize(),b=I.clone().addScaledVector(a,-I.dot(a)).normalize();this.m.makeBasis(a,b,V().crossVectors(a,b)).multiply(this.M);this.q.setFromRotationMatrix(this.m);this.o.quaternion.copy(this.q);this.o.position.copy(P).sub(this.c.clone().applyQuaternion(this.q)).sub(V(0,.885,.008).applyQuaternion(this.q))}}
@@ -109,9 +110,17 @@ function baue(o){const S=new T.Scene();S.background=new T.Color('#060807');const
  {const g=new T.PlaneGeometry(3,2.4,60,48).rotateX(-PI/2),p=g.attributes.position,c=new Float32Array(p.count*3),F=['#2e2a1c','#3c3520','#25301c','#4a3a1e'].map(C);for(let i=0;i<p.count;i++){p.setY(i,-.42+hh(i,81)*.05);const q=F[hh(i,82)*4|0];c.set([q.r*.7,q.g*.7,q.b*.7],i*3)}g.setAttribute('color',new T.BufferAttribute(c,3));g.computeVertexNormals();add(g,new T.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true}),{s:0})}
  // Tupfer, blutig, und Fadenpackung auf dem Tuch
  for(const[x,z,r,b]of[[.215,-.085,.4,1],[.250,-.055,1.1,0]]){const g=gitter(14,14,(u,v)=>[(u-.5)*.052,.004+.0022*sin(u*9+b)*cos(v*7)+.0014*sin(v*17),(v-.5)*.050]);const q=add(zeug(g,'#e4dfd2',{t:'tuch',f:b?(x,y,z)=>{const n=st(.020,.004,Math.hypot(x+.003,z-.002)+.003*sin(x*400));return n>0?C('#e4dfd2').lerp(C('#7c1010'),n):null}:null}),stoffM);q.material=stoffM;q.position.set(x,.002,z);q.rotation.y=r}
- const hs={handschuh:'#4a86b4',haut:'#c39a80',haar:'#222',frau:o.frau,hsart:'gummi'},arm=[[o.mantel,1.30,.945,.052,1,'wolle'],['#4a86b4',.918,.872,.0285,.25,'gummi']];
- const uR=[.30,1,.10],cR=[.080,-.001,.0128+.0085],hR=umgreife({c:cR,u:uR,R:.0085,daumen:{vor:.35,max:[.35,.4,.3]}}).slice();hR[0]=.42;hR[1]=.50;hR[2]=.22;/* die Knochen heißen nach der Bildseite: L ist die rechte Hand */W.R=new Hand('L',hs,hR,uR,cR,arm);
- const uL=[.86,-.30,.42],cL=[.131,.0155,.0385],hL=umgreife({c:cL,u:uL,R:.0062,max:[1.05,1.15,.5],von:[.20,.20,.05],daumen:{vor:.80,max:[.5,.6,.45]}}).slice();hL.splice(6,6,.62,.95,.42,.72,1.05,.45);W.L=new Hand('R',hs,hL,uL,cL,arm);S.add(W.R.o,W.L.o);
+ const hs={handschuh:'#4a86b4',haut:'#c39a80',haar:'#222',frau:o.frau,hsart:'gummi'},arm=[
+  // Die Stulpe wächst aus dem Handgelenk heraus: unten steckt ihr Rand in der Hand, oben rollt sie sich um
+  {c:'#4a86b4',t:'gummi',y0:.893,y1:.990,n:44,e:b=>mi(.705,.86,st(0,.9,b)),R:b=>mi(.0236,.0277,st(0,.055,b))+.0085*st(.05,1,b),f:(w,b)=>(.0010*sin(b*29+sin(w*2)*1.6)+.0006*sin(b*63+w*3))*st(.10,.40,b)*(1-st(.86,.95,b))+.0019*exp(-(((b-.962)/.020)**2))},
+  {c:'#3f789f',t:'gummi',y0:.990,y1:.966,n:6,R:b=>.0366-.0032*b},
+  {c:'#c39a80',t:'haut',y0:.958,y1:1.22,n:20,R:b=>mi(.0325,.0455,st(0,.8,b)),f:(w,b)=>.0009*sin(w*2+1)},
+  {c:o.mantel,t:'wolle',y0:1.062,y1:1.46,n:44,R:b=>.0570+.004*b,f:(w,b)=>(.0040*sin(b*44+sin(w*2+1)*1.9)+.0024*sin(b*83-w*3+2))*(1-.6*st(.3,1,b))-.0050*(1-st(0,.05,b))},
+  {c:o.mantel,t:'wolle',y0:1.064,y1:1.11,n:5,R:b=>.0520-.0010*b}];
+ // Nadelhalter liegt schräg in der Handfläche, die hinteren drei Finger halten ihn, der Zeigefinger führt ihn auf dem Schaft, der Daumen drückt von der Seite
+ const uR=[.822,.561,-.10],cR=[.072,-.003,.0225],hR=[-.306,.153,.14,.395,1.77,.225,1.37,1.245,-.135,1.37,.84,-.135,.21,.509,.284,-.239,.120,0];/* die Knochen heißen nach der Bildseite: L ist die rechte Hand */W.R=new Hand('L',hs,hR,uR,cR,arm);
+ // Pinzette wie ein Stift: Daumen und Zeigefinger liegen sich an den Flanken gegenüber, der Mittelfinger stützt, das Ende ruht auf der Schwimmhaut
+ const uL=[.617,-.173,.768],cL=[.1057,.0188,.0705],hL=[.298,.865,.595,.385,.916,.493,.60,.98,.46,.72,1.08,.48,.096,.411,.308,.482,0,0];W.L=new Hand('R',hs,hL,uL,cL,arm);S.add(W.R.o,W.L.o);
  W.nh=nadelhalter();W.pz=pinzette();S.add(W.nh,W.pz);
  // Nadel: Bogen von 137°, Spitze läuft spitz zu
  {const R=.0092,n=30,P=[],I=[];for(let i=0;i<=n;i++){const a=-2.4*i/n,d=.00062*st(0,.28,i/n)+.00006;for(let j=0;j<7;j++){const b=j/7*2*PI;P.push(cos(a)*(R+cos(b)*d),sin(a)*(R+cos(b)*d),sin(b)*d)}}for(let i=0;i<n;i++)for(let j=0;j<7;j++){const a=i*7+j,b=i*7+(j+1)%7;I.push(a,b,b+7,a,b+7,a+7)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();W.nadel=add(g,metall('#e2e6e8',.16));W.nadel.material.side=T.DoubleSide;W.nR=R}
@@ -135,13 +144,13 @@ export const NAHT={an:0,
   const heb=.0012*sin(z*2.1),R=W.nR,b=st(0,1,W.weg);
   // Nadelbogen: von der abgewandten Seite durch beide Ränder zum Betrachter
   const ce=p(0,.0036),winkel=f<.10?mi(150,196,st(0,.10,f)):f<.40?mi(196,338,st(.10,.40,f)):mi(338,400,st(.44,.56,f)),raus=st(.50,.66,f),heim=st(.90,1,f),psi=winkel/180*PI;
-  const pull=V(.050,.060,.045).multiplyScalar(raus*(1-heim)),an=p(-.004,.030,.006).sub(ce).multiplyScalar(1-st(0,.10,f)),NC=ce.clone().add(pull).add(an);
+  const pull=V(.050,.060,.045).multiplyScalar(raus*(1-heim)),an=p(-.004,.030,.006).sub(ce).multiplyScalar(1-st(0,.10,f)),zieh=sin(PI*st(.70,.90,f)),NC=ce.clone().add(pull).add(an).add(V(.012,-.020,.018).multiplyScalar(zieh));
   _m.makeBasis(F.n.clone(),F.h.clone(),V().crossVectors(F.n,F.h));W.nadel.quaternion.setFromRotationMatrix(_m).multiply(_q.setFromAxisAngle(V(0,0,1),psi));W.nadel.position.copy(NC);const auf_=w=>V(cos(w)*R,sin(w)*R,0).applyMatrix4(_m).add(NC),schwanz=auf_(psi-2.4);
   // Der Halter fasst hinten, lässt los und greift die Spitze auf der anderen Seite
   const g0=auf_(psi-2.18),g1=auf_(psi-.42),um=st(.40,.47,f),los=sin(PI*st(.385,.485,f)),Gp=g0.lerp(g1,um).addScaledVector(F.h,.012*los).add(V(.006,.004,.008).multiplyScalar(los));
   // Knoten: Der Halter zieht nach vorn rechts, die Pinzette nach hinten
-  const kn=st(.66,.76,f)*(1-heim),zieh=sin(PI*st(.70,.90,f));const RP=Gp.clone().add(V(.012,-.020,.018).multiplyScalar(zieh)).add(V(.10,.055,.16).multiplyScalar(b)),dre=mi(-.35,.40,st(.10,.40,f))*(1-st(.42,.55,f)),RA=V(-.86,-.40+.08*dre-.05*zieh,-.20+.14*dre).normalize();
-  werkzeug(W.nh,RP,RA,V(cos(dre*1.6),sin(dre*1.6),.1));W.R.setz(RP.clone().addScaledVector(RA,-.118),RA,V(-.15,-.90,-.38));
+  const kn=st(.66,.76,f)*(1-heim);const RP=Gp.clone().add(V(.10,.055,.16).multiplyScalar(b)),dre=mi(-.35,.40,st(.10,.40,f))*(1-st(.42,.55,f)),RA=V(-.86,-.40+.08*dre-.05*zieh,-.20+.14*dre).normalize();
+  werkzeug(W.nh,RP,RA,V(cos(dre*1.6),sin(dre*1.6),.1));W.R.setz(RP.clone().addScaledVector(RA,-.139),RA,V(-.15,-.90,-.38));
   const frei0=p(-.022,.004,-.016),lip=p(-.0072,.0042,.0025),LPz=p(-.034,.013,-.010),LP=lip.clone().lerp(LPz,st(.62,.72,f)*(1-heim)).add(V(0,heb+.001,0)).addScaledVector(F.h,.010*sin(PI*st(.60,.72,f))).add(V(-.09,.05,.15).multiplyScalar(b)),LA=V(.50,-.52,-.70).normalize();
   werkzeug(W.pz,LP,LA,V(.6,.1,.9));W.L.setz(LP.clone().addScaledVector(LA,-.088),LA,V(.45,-.78,-.20));
   // Faden: durch beide Ränder, das lose Ende bleibt hinten

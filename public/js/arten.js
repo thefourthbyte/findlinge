@@ -135,3 +135,17 @@ fliessotter PI mta 1|nyks P n 3|schilfschrat PI an 1|fließnatter PI t kw 1|quel
 moorunke I n 3|irrlicht I n f 3|moorleuchte IP n 1|torfhund I n 3|mückenprinz I a kw 2|nebelkuh IP m f 3|bludnik I n 4|klagehuhn PA m f 4|mondfalter IH n k 3|birkhirsch I m 3|silberotter P m k 4|bernsteinbär I m e 4|nebelwolf HI n f 3|schneeeule HU n e 3|mühlenrabe HP a 4|hünling AU n 4
 flözkriecher T 2|plon TA n 4|kohlekind T 1`;
 export const VORKOMMEN=[];for(const z of W.split(/[|\n]/)){const p=z.trim().split(/\s+/),sel=+p.pop(),[id,o,ze,we]=p;const zz=ze&&/^[mtan]+$/.test(ze)&&!(ze.length==1&&we==null&&'krwfse'.includes(ze))?ze:'mtan';const ww=we||(ze&&!/^[mtan]+$/.test(ze)?ze:'krwfse');VORKOMMEN.push({id,orte:[...o].map(c=>O[c]),z:zz,w:ww,s:sel})}
+
+// Unterwegs: Was in der Nähe vorkommt, läuft auch über die Straßen und Dämme dazwischen
+const NEU2={
+teiche:'fliessotter nebelunk eisvogel kahnschnecke fließnatter schilfschrat pfützenschreck libellar nebelkranich wels heidelerche klettenhase gurkenlurch rostbarsch restkarpf frostmaus regentaube biberschulze wassermannskind silberotter',
+forst:'harzigel nadelmaus moosreh flechtwolf köhlerfuchs pilzkeiler schonungsfuchs ameisenbär heidelerche borkenschrat rindenluchs waldwächter laubteufel reifhase kreuzspinnerin letzterauerhahn mühlenrabe',
+kippe:'findel abraummull klettenhase heidelerche sonnenechse schonungsfuchs quarzlork zechenziege kippenkröte baggerdachs mooswisent abraumwolf reifhase köhlerfuchs mammutkalb',
+aue:'moosreh storchenbein fliessotter nebelunk eisvogel biberschulze heumännel gurkenkröte pfützenschreck schilfschrat kornmuhme nebelkuh nebelkranich quellnatter klettenhase mooswisent wassermannskind',
+kohlebahn:'brikettel abraummull trafomotte schornsteinfegerin schlotkrähe kohlekind flözmolch russling kellerassel stapelratte drahtmarder kabeltrommler rußfalter zechenziege schaltschrankgeist hammerhund glühmade',
+luch:'moorleuchte moorunke nebelunk nebelkuh schilfschrat fließnatter torfhund mückenprinz irrlicht bludnik nebelkranich libellar nebelwolf birkhirsch moosreh erlenkönigin klagehuhn mondfalter',
+kante:'findel kippenkröte abraumwolf baggerdachs baggerkrabbe quarzlork zechenziege glühmade lutk staubrind milanode sonnenechse schlammgreis friedhofskatze mammutkalb gewitterkrähe',
+sandkrug:'leitplankenigel zapfhahn milanode autobahnfalke reifenschlange tonnenbär stapelratte rotorkitz drahtmarder ampelmaus heidelerche kornmuhme sturmsau bockgeist trabihund mülleimerdrache regenwurmkönig',
+ring:'panzerassel kettenhund minenspürratte stahligel drohnwesp funkfledermaus baggerdachs quarzlork harzigel windhund drahthund staubrind schonungsfuchs findel hünling gewitterkrähe',
+neisse:'grenzgänger nebelunk hechtgeist nebelkranich eisvogel gullyotter funkfledermaus suchscheinwerfer teerkormoran regentaube klettenhase drahtmarder schilfschrat fliessotter briefkastenmeise storchenbein'};
+for(const o in NEU2)for(const id of NEU2[o].split(' ')){const L=VORKOMMEN.filter(v=>v.id==id);if(!L.length)console.error('Art ohne Vorkommen',id);for(const v of L)if(!v.orte.includes(o))v.orte.push(o)}
