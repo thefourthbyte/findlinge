@@ -1,6 +1,16 @@
 // Leute, die an den Orten leben, warten, arbeiten oder krank im Bett liegen. Texte stehen in gespraeche.js
 import {LEUTE} from './menschen.js';import {S,rel} from './stand.js';import {N,D,spiel} from './regie.js';import {schnack} from './gespraeche.js';
 Object.assign(LEUTE,{
+ // Menschen in der Menge: eigene Gesichter und Kleidung, damit niemand aus der Handlung doppelt herumsteht
+ passant1:{jacke:'daune',hosen:'jeans',hose:'#2f3b50',schuhe:'wander',schnitt:0,bartl:.4,w:1.04,taille:.186,saum:.82,mantel:'#2f4a63',hemd:'#8c8778',guertel:0,haut:'#c79a80',haar:'#6a4a32',bart:'#6a4a32'},
+ passant2:{jacke:'mantel',hosen:'stoff',hose:'#33302c',schuhe:'halb',schnitt:0,w:1.0,taille:.184,saum:.6,mantel:'#4a4d46',hemd:'#cfc7b4',guertel:0,haut:'#cba08a',haar:'#a7a29a',muetze:'#3b3a36'},
+ passant3:{jacke:'regen',hosen:'cargo',hose:'#4a4a3c',schuhe:'sneaker',pulli:1,schnitt:1,w:.97,taille:.17,saum:.76,mantel:'#7a5a26',hemd:'#3b444c',guertel:0,haut:'#8a6146',haar:'#17130f'},
+ passant4:{jacke:'jeans',hosen:'stoff',hose:'#2a2a2e',schuhe:'chelsea',schnitt:0,bartl:.9,w:1.07,taille:.192,saum:.84,mantel:'#3d5068',hemd:'#8a4036',guertel:0,haut:'#c08f74',haar:'#1f1a16',bart:'#2b221c'},
+ passantin1:{jacke:'mantel',hosen:'eng',hose:'#26262c',schuhe:'stiefelette',frau:1,w:.89,taille:.152,s:.94,saum:.56,mantel:'#7d2f34',hemd:'#d8d0c0',haut:'#cda690',haar:'#3a2a20',fr:'bob'},
+ passantin2:{jacke:'daune',hosen:'jeans',hose:'#3a4a60',schuhe:'lauf',frau:1,w:.95,taille:.17,s:.95,saum:.8,mantel:'#4f6a5a',hemd:'#b7ad9a',guertel:0,haut:'#c79a84',haar:'#b2875a',fr:'zopf'},
+ passantin3:{jacke:'strick',hosen:'stoff',hose:'#3a3334',schuhe:'halb',frau:1,w:.97,taille:.172,s:.93,saum:.72,mantel:'#6a5a78',hemd:'#d6cfbf',guertel:0,haut:'#cda892',haar:'#bdb8b0',fr:'dutt'},
+ passantin4:{jacke:'parka',hosen:'cargo',hose:'#4b4638',schuhe:'wander',pulli:1,frau:1,w:.91,taille:.156,s:.95,saum:.72,mantel:'#39424c',hemd:'#a8573a',guertel:0,haut:'#7d5640',haar:'#14100e',fr:'lang'},
+ postbote:{jacke:'regen',hosen:'stoff',hose:'#232c3e',schuhe:'wander',pulli:1,schnitt:1,bartl:.45,w:1.02,taille:.182,saum:.8,mantel:'#d2a51c',hemd:'#2a3448',guertel:0,haut:'#c49880',haar:'#5a3d28',bart:'#5a3d28',muetze:'#232c3e'},
  ronny:{jacke:'arbeit',hosen:'jeans',hose:'#35425a',schuhe:'wander',pulli:1,schnitt:1,bartl:.5,w:1.06,taille:.188,saum:.84,mantel:'#4a5a3e',hemd:'#8f8b80',guertel:0,haut:'#c4957c',haar:'#7a5a3a',bart:'#7a5a3a'},
  pietsch:{jacke:'strick',hosen:'stoff',hose:'#22262e',schuhe:'halb',schnitt:0,bartl:.4,w:1.1,taille:.204,saum:.82,mantel:'#2c3f58',hemd:'#c8d0d8',krawatte:'#7a2f28',guertel:0,haut:'#c99a80',haar:'#8f8a80',bart:'#8f8a80',muetze:'#22304a'},
  nadja:{jacke:'regen',hosen:'jeans',hose:'#2f3d52',schuhe:'lauf',pulli:1,frau:1,w:.88,taille:.146,s:.95,saum:.72,mantel:'#b8902c',hemd:'#3a4248',guertel:0,haut:'#c79e86',haar:'#c0a070',fr:'zopf'},
@@ -72,9 +82,9 @@ Object.assign(LEUTE,{
  kunze:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',pulli:0,schnitt:0,bartl:.9,w:1.16,taille:.214,saum:.84,mantel:'#454b38',hose:'#454b38',zu:1,schürze:'#d8d4c8',haut:'#c88c72',haar:'#5a4030',bart:'#6a4a36',muetze:'#3f4534'},
  lippert:{jacke:'strick',hosen:'stoff',hose:'#5a5648',schuhe:'clog',schuh:'#3f6a4a',schnitt:0,bartl:.3,w:1.02,taille:.194,s:.98,saum:.76,mantel:'#4f6a5a',hemd:'#d8c8a0',guertel:0,haut:'#cf9a80',haar:'#b8b2a8',fr:'kranz',brille:1},
  // Polnisches Heer: kräftiges Grün, eigener Zuschnitt
- mazur:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',schnitt:0,bartl:1.0,w:1.16,taille:.2,s:1.02,saum:.84,mantel:'#4a5a34',hose:'#4a5a34',weste:'#39442a',zu:1,haut:'#b9826a',haar:'#4a3a2e',bart:'#4e3c30',helm:'#46552f',gewehr:1},
- baran:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',schnitt:1,bartl:.8,w:1.12,taille:.196,s:1.0,saum:.84,mantel:'#4a5a34',hose:'#4a5a34',weste:'#39442a',zu:1,haut:'#c4937c',haar:'#8a6a44',bart:'#8a6a48',helm:'#46552f',gewehr:1},
- plsoldat:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',schnitt:1,bartl:.5,w:1.08,saum:.84,mantel:'#4a5a34',hose:'#4a5a34',weste:'#39442a',zu:1,haut:'#b98a72',haar:'#2a2220',bart:'#2e2623',helm:'#46552f',gewehr:1},
- plsoldat2:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',schnitt:0,bartl:1.2,w:1.18,taille:.21,s:1.03,saum:.84,mantel:'#4a5a34',hose:'#4a5a34',weste:'#39442a',zu:1,haut:'#c08a74',haar:'#6a4a34',bart:'#7a5a40',helm:'#46552f'},
+ mazur:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',schnitt:0,bartl:1.0,w:1.16,taille:.2,s:1.02,saum:.84,mantel:'#4a5a34',hose:'#4a5a34',weste:'#39442a',zu:1,haut:'#b9826a',haar:'#4a3a2e',bart:'#4e3c30',helm:'#50603a',helmzeug:'halter',flagge:['#e8e6e0','#c0202c'],gewehr:1},
+ baran:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',schnitt:1,bartl:.8,w:1.12,taille:.196,s:1.0,saum:.84,mantel:'#4a5a34',hose:'#4a5a34',weste:'#39442a',zu:1,haut:'#c4937c',haar:'#8a6a44',bart:'#8a6a48',helm:'#50603a',helmzeug:'schutzbrille',flagge:['#e8e6e0','#c0202c'],gewehr:1},
+ plsoldat:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',schnitt:1,bartl:.5,w:1.08,saum:.84,mantel:'#4a5a34',hose:'#4a5a34',weste:'#39442a',zu:1,haut:'#b98a72',haar:'#2a2220',bart:'#2e2623',helm:'#50603a',helmzeug:'halter',flagge:['#e8e6e0','#c0202c'],gewehr:1},
+ plsoldat2:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',schnitt:0,bartl:1.2,w:1.18,taille:.21,s:1.03,saum:.84,mantel:'#4a5a34',hose:'#4a5a34',weste:'#39442a',zu:1,haut:'#c08a74',haar:'#6a4a34',bart:'#7a5a40',helm:'#50603a',flagge:['#e8e6e0','#c0202c']},
  wilk:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',schnitt:1,w:.98,taille:.168,s:.98,saum:.84,mantel:'#4a5a34',hose:'#4a5a34',zu:1,haut:'#d0a48c',haar:'#a8804a',muetze:'#46552f'},
 });
