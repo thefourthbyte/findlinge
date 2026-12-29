@@ -235,7 +235,7 @@ A('Ein Drahtmarder, an den Zaun',()=>{tier('fu','drahtmarder',p(1,.2),{liegt:2,y
 A('Ein Nebelunk am Ufer. Der Schnitt',()=>{tier('fu','nebelunk',p(1.1,.3),{liegt:2,laune:'schlaf'});H.heran('fu');steh('ich',2);schau('fu',{d:2.6,h:.95,w:H.sw})});
 A('Im Gras liegt ein Streichholzheft',()=>{const q=p(.9,-.5);leg('sh','umschlag',q,{s:.35});schau([q[0],q[1],.05],{d:.75,h:.5})});
 A('Ein Herr im Tweed',()=>SP.ganz('ich','thaden'));
-A('Im Kofferraum stehen einunddreißig',()=>{leg('gs','gläser',p(1,.3),{n:9});leg('gs2','gläser',p(1.3,.9),{n:6});schau(H.wo('gs'),{d:1.8})});
+A('In seinem Kofferraum stehen einunddreißig',()=>{leg('gs','gläser',p(1,.3),{n:9});leg('gs2','gläser',p(1.3,.9),{n:6});schau(H.wo('gs'),{d:1.8})});
 A('Der Luchs dreht den Kopf',()=>{tier('lu','trafoluchs',p(1.8,-.6));SP.dreh('lu','thaden');schau('lu')});
 A('Der Briefträger steht auf einem Gartentisch',()=>{const q=p(2,.2);leg('gt','klapptisch',q,{c:'#d9dcd8'});mann('bt','postbote',q);const f=fig('bt');f.x=q[0];f.z=q[1];f.hy=.76;SP.trägt('bt','umschlag');H.setz('gans',q[0]+.35,q[1]+1,.3);tier('fn','findel',[q[0]-.7,q[1]+.9],{s:.8});SP.zeig([q[0],q[1]+.2,1.35],{d:5,w:.35,h:.7,halt:2})});
 A('Du stehst jetzt ebenfalls auf dem Tisch',()=>{const f=fig('bt');if(f){H.setz('ich',f.x+.5,f.z);H.ich().hy=.76;SP.zeig([f.x,f.z+.2,1.35],{d:5,w:.2,h:.7})}});

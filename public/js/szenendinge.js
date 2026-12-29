@@ -117,9 +117,50 @@ function spritze(g,o={}){const s=new T.Group(),k=o.k||1,glas=new T.MeshPhysicalM
  if(o.kappe)Z(.0042,.005,.045,-.09,new T.MeshPhysicalMaterial({color:'#bfe0ea',roughness:.12,transparent:true,opacity:.62}));else Z(.00075,.00075,.042,-.092,stahl,8);
  const sk=new T.Mesh(new T.CylinderGeometry(.01075,.01075,.07,16,1,true,-.75,1.5).rotateZ(PI/2),new T.MeshBasicMaterial({map:SK(),transparent:true,depthWrite:false}));{const p=sk.geometry.attributes.position,uv=sk.geometry.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,.5-p.getX(i)/.07*-1,.5-p.getZ(i)/.0147*.5)}sk.rotation.x=-.4;s.add(sk);
  s.scale.setScalar(k);s.position.y=.014*k;g.add(s)}
+// ---------- Stethoskop: Doppelschlauch, Ohrbügel mit Blattfeder, drehbarer Kopf mit Membran und Trichter. Liegt mit der Unterseite auf y ----------
+// Profil q(w) → [quer, hoch] entlang eines Wegs, oben bleibt oben
+const zug=(P,n,q,{m=60,zu=1}={})=>{const K=new T.CatmullRomCurve3(P.map(p=>new T.Vector3(...p)),false,'centripetal'),o=new T.Vector3(0,1,0),pos=[],id=[];for(let i=0;i<=m;i++){const t=i/m,p=K.getPointAt(t),r=K.getTangentAt(t),a=new T.Vector3().crossVectors(o,r).normalize(),b=new T.Vector3().crossVectors(r,a);for(let k=0;k<n;k++){const[x,y]=q(k/n*2*PI,t);pos.push(p.x+a.x*x+b.x*y,p.y+a.y*x+b.y*y,p.z+a.z*x+b.z*y)}}
+ for(let i=0;i<m;i++)for(let k=0;k<n;k++){const a=i*n+k,b=i*n+(k+1)%n;id.push(a,b,a+n,b,b+n,a+n)}if(zu)for(const e of[0,m]){const c=pos.length/3,p=K.getPointAt(e/m);pos.push(p.x,p.y,p.z);for(let k=0;k<n;k++){const a=e*n+k,b=e*n+(k+1)%n;e?id.push(a,b,c):id.push(b,a,c)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(id);g.computeVertexNormals();return g};
+let mb_=null;const membran=()=>{if(mb_)return mb_;const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),v=x.createRadialGradient(220,200,20,256,256,256);v.addColorStop(0,'#f1f2ec');v.addColorStop(.72,'#dcded7');v.addColorStop(1,'#bfc3bd');x.fillStyle=v;x.fillRect(0,0,512,512);x.translate(256,256);x.strokeStyle='#5d6a72';for(const[r,w]of[[226,5],[170,2.5],[96,2]]){x.lineWidth=w;x.beginPath();x.arc(0,0,r,0,2*PI);x.stroke()}
+ // Umlaufender Aufdruck und feine Teilstriche
+ x.fillStyle='#33424d';x.font='600 30px "Barlow Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';for(const[t,m]of[['MEMBRAN · TIEFE UND HOHE TÖNE',-PI/2],['KLEINTIER · 44 mm',PI/2]]){const q=.082,u=m<0?1:-1;[...t].forEach((z,i)=>{const a=m+u*(i-(t.length-1)/2)*q;x.save();x.rotate(a);x.translate(198,0);x.rotate(u*PI/2);x.fillText(z,0,0);x.restore()})}
+ x.lineWidth=2;for(let i=0;i<72;i++){x.save();x.rotate(i/72*2*PI);x.beginPath();x.moveTo(i%6?163:155,0);x.lineTo(168,0);x.stroke();x.restore()}mb_=new T.CanvasTexture(c);mb_.colorSpace=T.SRGBColorSpace;mb_.anisotropy=8;return mb_};
+export function stethoskop(g,X=0,Y=0,Z=0){const G=new T.Group();G.position.set(X,Y,Z);g.add(G);const N=(geo,m,...a)=>nimm(G,geo,m,...a),GU=new T.MeshPhysicalMaterial({color:'#1f3147',roughness:.36,clearcoat:.35,clearcoatRoughness:.3}),GD=st('#16222f',.5),ME=st('#c4ccd0',.20,{metalness:.60}),MA=st('#98a1a6',.34,{metalness:.55}),DU=st('#15181a',.6),SI=new T.MeshPhysicalMaterial({color:'#7d8890',roughness:.42,clearcoat:.25,transparent:true,opacity:.94});
+ // Doppelschlauch: zwei Kanäle nebeneinander, dazwischen eine Rille
+ const acht=(w,t,k=1)=>{const c=Math.cos(w),s=Math.sin(w),r=1-.36*Math.exp(-((c/.24)**2));return[c*.0060*k,s*.0041*r*k*(1+.12*Math.abs(c))]};
+ const W=[[0,.0050,-.018],[.007,.0044,-.002],[.030,.0043,.020],[.0485,.0043,.054],[.0425,.0043,.094],[.0110,.0043,.1185],[-.0270,.0043,.1125],[-.0485,.0043,.0820],[-.0460,.0044,.0450],[-.0290,.0058,.0195],[-.0080,.0090,.0175],[.0030,.0118,.0320],[.0040,.0122,.0420]];
+ N(zug(W,28,acht,{m:150}),GU);
+ // Muffe am Kopfende und am Abzweig, jeweils etwas dicker
+ N(zug([[.0024,.0116,.0305],[.0040,.0122,.0440]],24,(w,t)=>{const k=1.14+.05*Math.sin(t*PI*5)**2;return[Math.cos(w)*.0062*k,Math.sin(w)*.0050*k]},{m:20}),GD);
+ // Y-Stück: der Schlauch teilt sich in zwei Äste
+ for(const s of[-1,1]){N(zug([[s*.0022,.0050,-.0150],[s*.0034,.0052,-.0240],[s*.0078,.0056,-.0350],[s*.0132,.0060,-.0460]],18,(w,t)=>{const r=.0043+.0003*Math.sin(t*PI);return[Math.cos(w)*r,Math.sin(w)*r]},{m:26}),GU);
+  for(const[t,r]of[[0,.0053],[1,.0050]]){const a=[s*(.0114+t*.0014),.0059,-.0424-t*.0028];N(new T.TorusGeometry(r-.0006,.0009,8,22),GD,...a,0,s*-.45,0)}
+  // Ohrbügel aus Stahlrohr: nach außen, dann zu den Ohren hin eingebogen
+  const B=[[s*.0126,.0060,-.0448],[s*.0215,.0066,-.0610],[s*.0305,.0078,-.0800],[s*.0335,.0094,-.0980],[s*.0300,.0112,-.1140],[s*.0215,.0128,-.1245],[s*.0165,.0138,-.1282]];N(rohr(B,.00245,64,14),ME);
+  const e=new T.Vector3(...B[6]),v=e.clone().sub(new T.Vector3(...B[5])).normalize(),q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v),an=(geo,m,d)=>{const h=N(geo,m,e.x+v.x*d,e.y+v.y*d,e.z+v.z*d);h.quaternion.copy(q);return h};
+  // Gewindering und Olive mit Öffnung
+  an(dreh([[0,-.0022],[.0033,-.0022],[.0036,-.0016],[.0033,-.0009],[.0036,-.0002],[.0033,.0005],[.0036,.0012],[.0031,.0018],[0,.0018]],22),MA,0);
+  an(dreh([[.0030,.0014],[.0042,.0020],[.0058,.0040],[.0064,.0064],[.0060,.0088],[.0046,.0110],[.0027,.0122],[.0015,.0121],[.0013,.0108],[0,.0106]],26),SI,0);an(new T.CylinderGeometry(.0014,.0014,.0004,14),DU,.0111);
+  // Schellen der Blattfeder mit Schraube
+  const f=[s*.0236,.0069,-.0655];N(rund(.0072,.0064,.0062,.0016),MA,f[0],f[1]-.0032,f[2],0,s*-.47,0);N(new T.CylinderGeometry(.0017,.0019,.0011,14),ME,f[0],f[1]+.0037,f[2]);N(new T.BoxGeometry(.0026,.0003,.0005),DU,f[0],f[1]+.0043,f[2],0,.6*s,0)}
+ // Blattfeder: flaches Stahlband im Bogen zwischen beiden Rohren
+ N(zug([[-.0236,.0070,-.0655],[-.0165,.0070,-.0560],[-.0070,.0070,-.0505],[0,.0070,-.0492],[.0070,.0070,-.0505],[.0165,.0070,-.0560],[.0236,.0070,-.0655]],12,w=>{const c=Math.cos(w),s=Math.sin(w),k=1/(c**6+s**6)**(1/6);return[c*k*.00042,s*k*.0026]},{m:44}),MA);
+ // Namensring am Schlauch
+ {const eck=(b,h,e=5)=>w=>{const c=Math.cos(w),q=Math.sin(w),k=1/(Math.abs(c)**e+Math.abs(q)**e)**(1/e);return[c*k*b,q*k*h]};N(zug([[.0488,.0046,.0555],[.0486,.0046,.0615],[.0479,.0046,.0670]],28,eck(.0074,.0056),{m:16}),st('#e4e1d6',.45));N(zug([[.0488,.0103,.0567],[.0486,.0103,.0615],[.0480,.0103,.0660]],16,eck(.0058,.0003,8),{m:12}),st('#f8f6ee',.6));for(const[z,b]of[[.0596,.0085],[.0624,.0058]])N(new T.BoxGeometry(b,.0002,.0008),DU,.0486,.01075,z,0,.08,0)}
+ // Kopf: unten der kleine Trichter, dazwischen das Drehgelenk mit Anschluss, oben die Membran
+ const K=new T.Group();K.position.set(.0045,.0010,.0815);K.rotation.set(.10,0,-.05);G.add(K);const k=(geo,m,...a)=>nimm(K,geo,m,...a);
+ k(dreh([[.0120,.0016],[.0148,.0008],[.0158,.0016],[.0152,.0030],[.0126,.0044],[.0082,.0066],[.0070,.0082]],40),ME);k(new T.TorusGeometry(.0152,.0012,10,44),GD,0,.0016,0,PI/2);
+ k(dreh([[0,.0070],[.0074,.0070],[.0078,.0076],[.0078,.0142],[.0074,.0150],[0,.0150]],36),MA);for(const y of[.0084,.0134])k(new T.TorusGeometry(.0079,.00035,6,36),ME,0,y,0,PI/2);
+ k(dreh([[.0072,.0146],[.0096,.0152],[.0150,.0164],[.0192,.0176],[.0212,.0186],[.0218,.0198],[.0218,.0216],[.0212,.0224],[.0204,.0224]],56),ME);
+ // Kältering aus Gummi, Membran, Haltering
+ k(new T.TorusGeometry(.0211,.0015,12,64),GD,0,.0222,0,PI/2);k(dreh([[.0186,.0222],[.0188,.0234],[.0197,.0239],[.0206,.0235],[.0206,.0222]],64),MA);
+ k(new T.CircleGeometry(.0187,56),new T.MeshPhysicalMaterial({map:membran(),roughness:.32,clearcoat:.5,clearcoatRoughness:.25}),0,.0229,0,-PI/2).castShadow=false;
+ // Anschluss: Rohr mit gerändelter Mutter und roter Markierung für die offene Seite
+ const r=(geo,m,y,z,rx=PI/2)=>k(geo,m,0,y,z,rx);r(new T.CylinderGeometry(.0030,.0030,.0320,20),ME,.0112,-.0220);r(new T.CylinderGeometry(.0043,.0043,.0062,28),MA,.0112,-.0272);r(new T.CylinderGeometry(.0040,.0034,.0016,24),ME,.0112,-.0233);for(let i=0;i<20;i++){const a=i/20*2*PI;k(new T.BoxGeometry(.0005,.0005,.0060),ME,Math.cos(a)*.0044,.0112+Math.sin(a)*.0044,-.0272,0,0,a)}r(new T.CylinderGeometry(.0037,.0037,.0014,24),ME,.0112,-.0310);k(new T.SphereGeometry(.0010,10,8),st('#c23a2c',.4),0,.0141,-.0246);
+ for(const z of[-.0330,-.0350])r(new T.CylinderGeometry(.0038,.0033,.0014,20),ME,.0112,z);return G}
 // ---------- Tierarztkoffer: Lederbeschlag, Messingecken, Samteinsatz, Fächer ----------
 function koffer(g,o={}){const L=st('#5a3520',.55),LD=st('#3d2314',.6),ME=st('#c9a24a',.28,{metalness:.75}),S1=st('#3f5148',.98),S2=st('#4c6156',.98),ch=st('#d5dadb',.18,{metalness:.8}),w=.5,d=.34,h=.11;
- for(const[x,z,a,b]of[[0,d/2-.008,w,.016],[0,-d/2+.008,w,.016],[-w/2+.008,0,.016,d],[w/2-.008,0,.016,d]])nimm(g,rund(a,h,b,.006),L,x,0,z);nimm(g,rund(w-.01,.012,d-.01,.01),LD,0,0,0);
+ {/* Rand aus einem Stück, damit an den Ecken nichts ineinandersteckt */const eck=(S,a,b,r)=>{S.moveTo(-a+r,-b);S.lineTo(a-r,-b);S.absarc(a-r,-b+r,r,-PI/2,0);S.lineTo(a,b-r);S.absarc(a-r,b-r,r,0,PI/2);S.lineTo(-a+r,b);S.absarc(-a+r,b-r,r,PI/2,PI);S.lineTo(-a,-b+r);S.absarc(-a+r,-b+r,r,PI,PI*1.5);return S},e=.003,S=eck(new T.Shape(),w/2,d/2,.017);S.holes.push(eck(new T.Path(),w/2-.016,d/2-.016,.009));nimm(g,new T.ExtrudeGeometry(S,{depth:h-2*e,bevelEnabled:true,bevelThickness:e,bevelSize:e,bevelOffset:-e,bevelSegments:4,curveSegments:8}).translate(0,0,e).rotateX(-PI/2),L)}nimm(g,rund(w-.01,.012,d-.01,.01),LD,0,0,0);
  // Naht am Rand
  for(let i=0;i<34;i++){nimm(g,new T.BoxGeometry(.008,.0015,.0015),st('#d8b888',.8),-w/2+.02+i*(w-.04)/33,h*.86,d/2+.0008);nimm(g,new T.BoxGeometry(.008,.0015,.0015),st('#d8b888',.8),-w/2+.02+i*(w-.04)/33,h*.14,d/2+.0008)}
  for(const x of[-1,1])for(const z of[-1,1])nimm(g,rund(.042,.034,.042,.012),ME,x*(w/2-.017),-.001,z*(d/2-.017));
@@ -138,7 +179,7 @@ function koffer(g,o={}){const L=st('#5a3520',.55),LD=st('#3d2314',.6),ME=st('#c9
  // Mitte: zwei Spritzen in ihren Mulden, groß genug zum Erkennen
  for(let i=0;i<2;i++){const z=-.062+i*.085;nimm(g,rund(.045,.004,.24,.02),st('#2c3a33',1),.02,.076,z+.0,0,0,0).scale.set(3.05,1,.17);const q=new T.Group();spritze(q,{k:.82,kappe:1});q.position.set(.028,.082,z);g.add(q)}
  // Rechts: Stethoskop
- nimm(g,rohr([[.17,.086,.115],[.2,.088,.06],[.212,.088,-.02],[.19,.09,-.09],[.15,.09,-.1],[.128,.09,-.04],[.14,.09,.03],[.175,.092,.05],[.19,.094,.0],[.172,.094,-.05]],.0052,70),st('#23292d',.45));nimm(g,dreh([[0,0],[.024,0],[.026,.006],[.02,.012],[.008,.02],[0,.022]]),ch,.17,.083,.118);nimm(g,rohr([[.172,.094,-.05],[.15,.1,-.075],[.136,.104,-.12]],.0026),ch);nimm(g,rohr([[.172,.094,-.05],[.19,.1,-.08],[.206,.104,-.12]],.0026),ch)}
+ stethoskop(g,.169,.078,-.004)}
 // Zugeklappt, am Griff getragen. Griff liegt im Ursprung, Länge entlang z
 function kofferzu(g,o={}){const L=st('#5a3520',.55),ME=st('#c9a24a',.28,{metalness:.75});nimm(g,rund(.15,.34,.5,.02),L,0,-.385,0);nimm(g,rund(.153,.34,.008,.003),st('#2c190f',.7),0,-.385,0).scale.set(1,1,1);for(const z of[-1,1]){for(const y of[-.387,-.079])nimm(g,rund(.157,.036,.036,.012),ME,0,y,z*.235);nimm(g,rund(.02,.03,.03,.004),ME,.074,-.12,z*.13)}nimm(g,rohr([[0,-.045,-.07],[0,-.012,-.064],[0,0,-.04],[0,0,.04],[0,-.012,.064],[0,-.045,.07]],.011),st('#2c190f',.6));if(o.flach){const G=new T.Group();G.add(...g.children);G.rotation.z=PI/2;G.position.set(-.21,.079,0);g.add(G)}}
 // Rollwagen als Ablage
