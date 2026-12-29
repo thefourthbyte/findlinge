@@ -18,7 +18,7 @@ export const dingTexte=({ort,setz})=>{const t=(...s)=>()=>text(pick(s)),je=(o,so
  fensterpflanzen:['Ansehen',je({praxis:'Geranie und Kaktus. Einer von beiden braucht dich nicht.',gasthof:'Gabis Geranien. Sie bekommen den Rest aus den Wassergläsern.',yildiz:'Drei Töpfe, drei Untertassen, kein welkes Blatt.'},['Geranie, Kaktus, Usambaraveilchen. Frisch gegossen.','Der Kaktus blüht. Er hat sich den November dafür ausgesucht.'])],
  haengepflanze:['Ansehen',t('Eine Efeutute. Sie ist schon fast unten und hat es nicht eilig.')],
  kopierer:['Ansehen',t('Papierstau in Fach zwei. Es war schon immer Fach zwei.','Er summt, obwohl niemand etwas von ihm will.')],
- fahnen:['Ansehen',t('Drei Fahnen, frisch gebügelt. Die mittlere hängt ein wenig tiefer.')],
+ fahnen:['Ansehen',je({landtag:'Deutschland, Sachsen und die sorbische Fahne, frisch gebügelt. Ausgerechnet Sachsen hängt ein wenig tiefer.'},'Deutschland, Sachsen, Brandenburg, frisch gebügelt. Sachsen hängt ein wenig tiefer. Das war bestimmt ein Brandenburger.')],
  automat:['Kaufen',async()=>{if(S.geld<1)return text('Ein Euro. Du hast keinen Euro.');S.geld-=1;S.kraft=Math.min(100,S.kraft+4);await text(pick(['Kakao. Obwohl du Kaffee gedrückt hast.','Kaffee. Er ist heiß, mehr will man nicht wissen.','Erst kommt der Kaffee, dann der Becher.']))}],
  spender:['Hände desinfizieren',()=>text(pick(['Es brennt an jeder Stelle, an der du heute gearbeitet hast.','Dreißig Sekunden. Du zählst mit, aus Respekt vor Schwester Anja.']))],
  rollstuhl:['Ansehen',t('Station 4, steht auf der Lehne. Jemand hat „Rennstrecke“ dazugeschrieben.')],

@@ -6,8 +6,8 @@ Object.assign(LEUTE,{
  nadja:{jacke:'regen',hosen:'jeans',hose:'#2f3d52',schuhe:'lauf',pulli:1,frau:1,w:.88,taille:.146,s:.95,saum:.72,mantel:'#b8902c',hemd:'#3a4248',guertel:0,haut:'#c79e86',haar:'#c0a070',fr:'zopf'},
  wartefrau:{jacke:'mantel',hosen:'stoff',hose:'#3a3034',schuhe:'halb',frau:1,w:.95,taille:.164,s:.94,saum:.58,mantel:'#59404a',hemd:'#c6bca8',guertel:0,haut:'#c9a08a',haar:'#8a6a4a',fr:'bob'},
  domaschke:{jacke:'mantel',hosen:'anzug',hose:'#3f3b34',schuhe:'derby',schuh:'#5a3420',schnitt:0,w:1.0,taille:.18,saum:.55,mantel:'#6a5a44',hemd:'#d8d0bc',krawatte:'#4a5a3a',haut:'#c8a08a',haar:'#d0ccc4',fr:'kranz',brille:1},
- rieger:{jacke:'daune',hosen:'stoff',hose:'#3a3440',schuhe:'sneaker',frau:1,w:.98,taille:.176,s:.94,saum:.74,mantel:'#7a3a4e',hemd:'#d4cbb8',guertel:0,haut:'#cba58e',haar:'#6a4a34',fr:'bob',brille:1},
- student:{jacke:'hoodie',hosen:'eng',hose:'#2a3040',schuhe:'leinen',schuh:'#d8d4c8',pulli:1,schnitt:1,bartl:.3,w:.94,taille:.162,saum:.8,mantel:'#5a6a4a',hemd:'#2a2e33',guertel:0,haut:'#cba48c',haar:'#5a4028',bart:'#6a4c34',brille:1},
+ rieger:{jacke:'daune',hosen:'stoff',hose:'#3a3440',schuhe:'sneaker',frau:1,w:.98,taille:.176,s:.94,saum:.74,mantel:'#7a3a4e',hemd:'#d4cbb8',guertel:0,haut:'#cba58e',haar:'#6a4a34',fr:'bob',brille:1,koffer:'beutel'},
+ student:{jacke:'hoodie',hosen:'eng',hose:'#2a3040',schuhe:'leinen',schuh:'#d8d4c8',pulli:1,schnitt:1,bartl:.3,w:.94,taille:.162,saum:.8,mantel:'#5a6a4a',hemd:'#2a2e33',guertel:0,haut:'#cba48c',haar:'#5a4028',bart:'#6a4c34',brille:1,hörer:'#a8402e'},
  nachbar:{jacke:'leder',hosen:'jeans',hose:'#3a4454',schuhe:'sneaker',pulli:1,schnitt:1,bartl:.9,w:1.08,taille:.194,saum:.82,mantel:'#3a3230',hemd:'#7a5a3a',guertel:0,haut:'#8e6448',haar:'#1c1816',bart:'#1c1816'},
  gurkenfrau:{jacke:'strick',hosen:'stoff',hose:'#4a463c',schuhe:'gummi',schuh:'#3a4a3a',frau:1,w:1.0,taille:.182,s:.93,saum:.72,mantel:'#5a7050',hemd:'#e0d8c4',guertel:0,schürze:'#c9c2a8',haut:'#cf9f86',haar:'#a0988a',fr:'dutt'},
  barfrau:{jacke:'hemd',hosen:'eng',hose:'#17181c',schuhe:'stiefelette',frau:1,w:.88,taille:.146,s:.97,saum:.8,mantel:'#1f2126',hemd:'#e2dcd0',guertel:0,haut:'#b98a70',haar:'#17120f',fr:'bob'},
@@ -44,7 +44,7 @@ LEUTE.junaB={...LEUTE.juna,jacke:'hemd',pulli:0,mantel:'#a8bcc8',hemd:'#e4e8e4',
 // Wer wo ist. sitzt: auf einem Stuhl, bett: liegt im Klinikbett (x, z des Betts)
 const still={sitzt:1,still:1,rad:.4},R=-1.57;
 export function figurenL(o){const s=S.st,p=S.ph,L=[],F=(id,l,x,z,r,x2={})=>L.push({id,l,x,z,r,tun:x2.sag?()=>spiel(...[].concat(x2.sag)):()=>schnack(id),...x2});const wach=p<3,krieg=s>10&&S.k?.krieg;
- if(o=='amt'){F('am1','sobota',11.3,2.3,0,{lauf:0});const b=(i,x=18.17)=>[x,3.1+(i-2)*.56];if(p<2){F('am2','wuttke',...b(0),R,still);F('am3','nadine',...b(4),R,still)}F('b4','wartefrau',...b(2),R,still)}
+ if(o=='amt'){F('am1','sobota',11.3,2.3,0,{lauf:0});const b=(i,x=18.17)=>[x,3.1+(i-2)*.56];if(p<2){F('am2','wuttke',...b(0),R,{...still,dabei:['hahnkarton',.56,.452,.02,1.6]});F('am3','nadine',...b(4),R,still)}F('b4','wartefrau',...b(2),R,still)}
  if(o=='rathaus'){F('ra1','petzold',15.4,2.15,0,{lauf:0});if(p<2)F('ra2','krautz',19.92,4.52,R,still)}
  if(o=='klinik'){F('kl1','baum',21.5,1.45,0);F('kl3','pfleger',14.2,7.6,-1.2,{lauf:.6});const B=(id,l,x,wach_,sag)=>F(id,l,x,2.1,0,{bett:1,wach:wach_,sag,still:1,lauf:0,rad:.3});
   if(s<11){B('pt1','kranker',1.4,0,'Er schläft mit offenem Mund. Auf dem Nachttisch steht ein Glas Wasser, das niemand angerührt hat.');B('pt2','kranker2',4.3,0,'Er redet im Schlaf, sehr leise. Du verstehst nur „warm“ und eine Zahl.');B('pt4','kranke',10.1,0,'Sie antwortet im Schlaf auf etwas, das niemand gefragt hat. Der Monitor zählt mit.')}B('kl2','kossack',7.2,1);
