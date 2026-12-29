@@ -7,6 +7,7 @@ A('Ein Laster ohne Firmenschild. Der Fahrer steigt',()=>SP.trägt('maik','schale
 A('Er rückt ein Stück, ohne',()=>SP.ganz('ich','maik'));
 A('Er hebt einen Harzigel',()=>{const q=p(1.3,1.1);SP.trägt('maik');leg('decke','decke',q);tier('igel','harzigel',q,{y:.04,liegt:1,laune:'müde',s:.8});SP.dreh('maik','igel');SP.dreh('ich','igel');schau('igel',{bleib:1})});
 A('Du arbeitest im Licht der Fahrerkabine',()=>{const q=fig('igel')||{x:0,z:0};leg('koffer','koffer',[q.x+.75,q.z+.35],{r:-.6});steh('ich');H.heran('igel');steh('ich',2);{const g=H.fz('igel');SP.zeig([g[0],g[1],.62],{d:3.1,h:.75,w:H.sw,halt:1})}});
+A('Du drückst. Er flucht',()=>{const f=fig('falk'),i=H.ich();if(f){sitz('falk',[f.x,f.z],Math.atan2(i.x-f.x,i.z-f.z)*.6,'stuhl');H.setz('ich',f.x+Math.sin(f.r)*.8,f.z+Math.cos(f.r)*.8);SP.dreh('ich','falk');steh('ich',2);SP.zeig([f.x+Math.sin(f.r)*.4,f.z+Math.cos(f.r)*.4,.86],{d:3.9,w:f.r+1.1,h:.6,halt:1})}});
 A('Er freut sich so, dass er den Zollstock',()=>{steh('ich');SP.liegt('igel',0);SP.laune('igel','ruhig');SP.ganz('maik','igel')});
 A('Er klappt das Fahrtenbuch',()=>{SP.trägt('maik','heft');schau('maik',{d:1.5})});
 A('Mira hat die Ergebnisse auf die',()=>{SP.trägt('mira','brief');schau('mira',{d:1.7})});
@@ -67,7 +68,7 @@ A('Er macht drei Schritte rückwärts',()=>{const f=fig('ls');if(f){f.x+=1.4;SP.
 A('Hinter Hochwald steht eine Scheune',()=>{const f=H.ich();leg('heu','heu',p(2.4,.4));['moosreh','moosreh','findel','drahtmarder','kettenhund'].forEach((a,i)=>tier('sa'+i,a,p([2.6,1.8,1.4,2.2,1][i],[-1.4,1.9,-1.8,-.5,1.3][i]),{s:i<2?.8:1,r:i*1.3}));SP.zeig([f.x,f.z,.8],{d:5.6,w:.5,h:1.9})});
 A('Du hörst sie schon vom Kahn',()=>{const f=fig('edda');if(f){mann('kito','aktivist',[f.x+1.5,f.z+.5],-1.4);SP.dreh('edda','kito');SP.dreh('kito','edda');SP.ganz('edda','kito')}});
 A('Auf einer Kiste liegen vier graue',()=>{const f=fig('kito');if(f){leg('sp','sprengstoff',[f.x+.9,f.z+.45],{r:-.4});schau([f.x+.9,f.z+.45,.55],{d:1.7,w:.2})}});
-A('Beide sehen dich an.',()=>{SP.dreh('edda','ich');SP.dreh('kito','ich');SP.ganz('ich','edda')});
+
 A('Die Pakete versinken',()=>{SP.nimm('sb_sp');SP.ganz('edda','kito')});
 A('Es ist die unheldenhafteste',()=>{SP.nimm('sb_sp');SP.trägt('ich','eimer',{arm:1,r:0,y:.86});SP.trägt('kito','eimer',{arm:1,r:0,y:.86});SP.ganz('ich','kito')});
 A('Gegen fünf hustet die erste',()=>{SP.trägt('ich');SP.trägt('kito');steh('ich',2);steh('kito',2);SP.ganz('ich','kito')});

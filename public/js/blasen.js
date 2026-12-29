@@ -32,9 +32,11 @@ export const BLASE={kab:null,kabine:null,wo:null,köpfe:()=>[],blick:()=>null,ka
   // Mögliche Breiten: kurze Sätze schmal, lange breiter
   e.style.width='max-content';e.style.maxWidth=(kasten?430:310)+'px';const frei=Math.ceil(e.offsetWidth)+1;const wo_=kasten?(q.art=='frage'?[360,430,280]:n>150?[360,420]:[305,250,365]):q.art=='telefon'||n>120?(n>190?[340,390,450]:[290,340,390]):n>60?[262,222,312]:[240,190];for(const b of wo_){const v=mess(Math.min(b,frei,R-L));if(!B.some(a=>a[0]==v[0]))B.push(v)}
   const K=this.köpfe(),A=[];const bl=kasten?this.blick():null;let best=null;
-  const kand=(b,h,x,y,k,m=0)=>{const x1=grenz(x,L,R-b),y1=grenz(y,O,U-h),r={x:x1,y:y1,X:x1+b,Y:y1+h};let c=m+(Math.abs(x1-x)+Math.abs(y1-y))*.002;for(const f of K){const g=f.r*1.2,G={x:f.x-g*.85,X:f.x+g*.85,y:f.y-g,Y:f.y+g};c+=(f.ich&&!f.sagt?16:26)*über(r,G)/(4*.85*g*g);const l={x:f.x-g*1.5,X:f.x+g*1.5,y:f.y+g,Y:H};c+=1.6*über(r,l)/(b*h)}
+  const d_=(a,b)=>a*a+b*b,kand=(b,h,x,y,k,m=0)=>{const x1=grenz(x,L,R-b),y1=grenz(y,O,U-h),r={x:x1,y:y1,X:x1+b,Y:y1+h};let c=m+(Math.abs(x1-x)+Math.abs(y1-y))*.002;for(const f of K){const g=f.r*1.2,G={x:f.x-g*.85,X:f.x+g*.85,y:f.y-g,Y:f.y+g};c+=(f.ich&&!f.sagt?16:26)*über(r,G)/(4*.85*g*g);const l={x:f.x-g*1.5,X:f.x+g*1.5,y:f.y+g,Y:H};c+=1.6*über(r,l)/(b*h)}
    if(bl){const g=bl.r,G={x:bl.x-g,X:bl.x+g,y:bl.y-g,Y:bl.y+g};c+=5*über(r,G)/(4*g*g)}
-   c+=1.2*über(r,{x:R-250,X:R,y:0,Y:46})/(250*46);if(y1+h>U+1)c+=20;c+=Math.max(0,h-H*.42)*.011;if(da){const px=grenz(z.x,r.x,r.X),py=grenz(z.y,r.y,r.Y),d=Math.hypot(z.x-px,z.y-py)-z.r;c+=Math.max(0,d-70)*.012+(d<14?2.2:0)}if(q.vor&&q.vor[0]==k)c-=.7;if(!best||c<best.c)best={c,x:x1,y:y1,b,h,k}};
+   c+=1.2*über(r,{x:R-250,X:R,y:0,Y:46})/(250*46);if(y1+h>U+1)c+=20;c+=Math.max(0,h-H*.42)*.011;if(da){const px=grenz(z.x,r.x,r.X),py=grenz(z.y,r.y,r.Y),d=Math.hypot(z.x-px,z.y-py)-z.r;c+=Math.max(0,d-70)*.012+(d<14?2.2:0);
+    // Am Telefon spricht das Gerät: Die Blase liegt auf seiner Seite, der Pfeil läuft nicht quer übers Gesicht
+    if(q.art=='telefon'){const f=K.find(f=>f.ich);if(f){const u=grenz(((f.x-px)*(z.x-px)+(f.y-py)*(z.y-py))/(d_(z.x-px,z.y-py)||1),0,1);if(Math.hypot(px+(z.x-px)*u-f.x,py+(z.y-py)*u-f.y)<f.r*.72)c+=1.9}}}if(q.vor&&q.vor[0]==k)c-=.7;if(!best||c<best.c)best={c,x:x1,y:y1,b,h,k}};
   for(const[b,h]of B){const eng=(b-B[0][0])/900+(b<B[0][0]?.25:0);
    if(kampf)kand(b,h,q.art=='frage'?L:(W-b)/2,U,'u',eng);
    else if(kasten&&document.body.classList.contains('titelan'))kand(b,h,L,U,'lu',eng);// Beim Spielstart steht die Frage direkt über den Antworten

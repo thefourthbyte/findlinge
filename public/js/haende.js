@@ -34,12 +34,20 @@ export function umgreife({c,u,R,h=.2,max=[1.25,1.75,1.0],von=[-.25,-.3,-.15],dau
 // Handfläche bei l=.08 liegt etwa .013 vor der Mittelebene
 const flä=.0128;export const rund=(R,l=.082,neig=.26,o={})=>({c:[l,-.001,flä+R],u:[neig,1,o.t||0],R,...o});
 const merk=new Map(),aus=(k,f)=>{if(!merk.has(k))merk.set(k,f());return merk.get(k)};
+// Am Hautnetz ausgerechnet: Finger, Daumen und Handballen liegen am Gegenstand an und stecken nicht darin. Je Zeile Halbmesser im Handmaß, Haltung, Tiefe des Gegenstands
+const FEST={rund:[[.042,.156,.342,.124,.262,.379,.151,.194,.29,.14,-.002,.126,.12,.139,.173,.093,1.137,-.027,.0031],[.038,.156,.434,.16,.271,.467,.192,.205,.37,.182,-.003,.208,.135,.119,.19,.096,1.037,-.03,.0031],[.035,.203,.434,.186,.309,.501,.219,.22,.438,.198,.019,.246,.149,.021,.197,.099,.982,-.013,.003],[.031,.197,.563,.223,.315,.627,.237,.242,.54,.207,.033,.335,.146,-.025,.203,.1,.883,-.029,.003],[.0275,.224,.675,.159,.341,.744,.199,.279,.638,.177,.08,.391,.129,-.077,.196,.1,.807,-.027,.0029],[.024,.222,.832,.124,.371,.895,.197,.352,.778,.205,.176,.539,.178,-.106,.197,.101,.728,-.03,.0031]],lampe:[[.021,.189,.923,.076,.382,1.03,.071,.408,.936,.011,.275,.731,-.075,.094,-.236,-.191,-.079,-.029,.0031],[.0188,.242,.965,.103,.467,1.072,.072,.492,.961,.037,.371,.725,-.022,.093,-.231,-.19,-.079,-.028,.0033]],lampeT:[[.021,.192,.908,.097,.376,1.026,.1,.388,.941,.058,.273,.721,-.035,-.116,-.261,-.201,.3,-.01,.0031],[.0188,.092,1.067,.13,.331,1.149,.138,.398,1.034,.081,.308,.806,-.028,-.109,-.243,-.2,.301,.012,.0031]],henkel:[[.0128,-.178,.671,.678,-.081,.832,.729,-.131,.655,.609,-.291,.155,.288,.301,.42,.4,.34,-.03,.002],[.0115,-.168,.706,.713,-.092,.885,.76,-.147,.713,.646,-.298,.196,.318,.3,.416,.402,.338,-.03,.0023],[.0094,-.177,.782,.805,-.167,.974,.874,-.192,.811,.742,-.298,.247,.407,.3,.419,.4,.341,-.03,.0019]],klinke:[[.0095,.136,1.539,.118,.12,1.575,.202,.031,1.458,.237,-.13,1.114,.212,.779,.947,.9,.601,-.017,.0012]]},SPITZ={h:[.3754,.6823,.3459,.3847,.7009,.3456,.65,.8503,.4,.6999,.8997,.3997,.1209,.3954,.3,.6158,0,0],c:[.0911,.0465,.0637]};
+const FT={},fest=(n,R)=>{const L=FEST[n],K=n+R.toFixed(4);return FT[K]||(FT[K]=(()=>{let i=0;while(i<L.length-2&&R<L[i+1][0])i++;const a=L[i],b=L[i+1]||a,w=a===b?0:Math.max(0,Math.min(1,(a[0]-R)/(a[0]-b[0])));const x=a.slice(1).map((v,j)=>v+(b[j+1]-v)*w);return{h:[...x.slice(0,17),0],d:x[17]}})())};
+// Tiefe der Achse eines runden Gegenstands in der Hand
+export const TIEFE=(n,R)=>flä+R+fest(n,R).d;
+// Am Hautnetz ausgerechnet: Alle fünf Kuppen und der Handballen liegen an, kein Finger steckt im Gerät. w: Winkel zwischen Finger und Längsachse, c: Gerätemitte in der Hand
+const TELm={h:[-.291,-.009,-.201,-.268,.063,.069,-.37,.542,.269,-.345,.364,.41,-.211,.156,.149,.216,.027,0],w:.797,c:[.128,.032,.022]},TELf={h:[-.264,-.056,-.179,-.268,.072,.08,-.336,.427,.287,-.333,.274,.316,-.268,.059,.065,.194,.051,0],w:.823,c:[.126,.034,.023]};
+export const TELG=g=>g<.95?TELf:TELm;
 export const GRIFF={
  // Daumen liegt gestreckt oben auf dem Rohr, am Schalter
- lampeT:()=>aus('lampeT',()=>umgreife(rund(.0165,.083,.34,{daumen:{vor:.30,max:[.30,.35,.25]}}))),
- lampe:()=>aus('lampe',()=>umgreife(rund(.0165,.083,.34,{daumen:{vor:-.1,max:[1.0,1.2,1.1]}}))),
- henkel:(R=.009)=>aus('h'+R,()=>{const o=umgreife({c:[.116,-.001,.0150+R],u:[.06,1,0],R,max:[.55,1.75,1.05],von:[-.05,-.2,-.1],daumen:{vor:.62}});o.splice(12,4,.30,.42,.40,.34);return o}),
- rund:R=>aus('r'+R.toFixed(3),()=>umgreife(rund(R,R>.026?.086:.083,R>.026?.16:.24,{daumen:{vor:R>.026?.95:.7}}))),
+ lampeT:(R=.0188)=>fest('lampeT',R).h,
+ lampe:(R=.0188)=>fest('lampe',R).h,
+ henkel:(R=.0094)=>fest('henkel',R).h,
+ rund:R=>fest('rund',R).h,
  // Papier, Mappe: gestreckte Finger dahinter, Daumen davor
  blatt:(dick=.002)=>aus('b'+dick,()=>{const o=[-.24,-.30,-.17,-.24,-.33,-.17,-.26,-.36,-.18,-.28,-.36,-.18,.20,.10,.05,.50,-.012,0];const p=o.slice(12,16),zi=lage(0,o.slice(0,3)),d0=G.fr[0][1]+G.dr[2]+dick;for(let w=0;w<40;w++){const D=lage(4,p);if(segAb(D[2],D[3],zi[0].clone().lerp(zi[1],.4),zi[2])<d0+.0008)break;p[0]+=.025;p[3]+=.006}o.splice(12,4,...p);return o}),
  // Verletzter Unterarm im Ärmel, von unten gestützt: Er liegt der Länge nach in der Hand, der Daumen fasst vorn herum
@@ -47,14 +55,14 @@ export const GRIFF={
  // Kleines auf der offenen Hand
  schale:()=>[-.16,-.20,-.10,-.17,-.24,-.10,-.17,-.24,-.10,-.16,-.22,-.08,-.10,.05,.05,.18,.03,0],
  // Zwischen Daumen und zwei Fingerspitzen, wie eine Spritze oder ein Stift
- spitz:R=>aus('s'+R.toFixed(3),()=>{const o=umgreife({c:[.132,.0135,.0400],u:[-.10,1,.05],R,max:[1.2,1.3,.55],von:[.30,.25,.05],daumen:{vor:.80,max:[.5,.6,.45]}});o.splice(6,6,.55,.75,.35,.62,.82,.38);return o}),
- // Telefon am Ohr: Zeigefinger lang auf der Rückseite, die übrigen und der Daumen an den Kanten
- hörer:()=>[.06,.02,.0,.16,.20,.10,.24,.34,.16,.36,.48,.22,.05,.10,.15,.70,.03,0],
+ spitz:()=>SPITZ.h,
+ // Telefon: Es liegt schräg in der Hand. Zeigefinger auf der Rückseite, die drei anderen greifen um die eine Kante, der Daumen hält an der anderen
+ hörer:g=>TELG(g).h,
  // Flache Hand unter oder an einer Last
  flach:()=>[-.27,-.37,-.22,-.28,-.40,-.22,-.31,-.43,-.23,-.35,-.44,-.24,-.20,-.05,0,.12,.03,0],
  // Hand unter etwas Weichem: Finger folgen der Rundung
  stütz:()=>[.12,.10,.02,.18,.14,.04,.24,.18,.06,.32,.22,.08,-.05,.10,.10,.40,.03,0],
- klinke:()=>aus('k',()=>umgreife({c:[.094,-.001,.0225],u:[.05,1,0],R:.0095,max:[1.0,1.6,1.0],daumen:{vor:.60}})),
+ klinke:()=>fest('klinke',.0095).h,
  auflegen:()=>[-.02,-.12,-.08,.00,-.14,-.08,.03,-.14,-.08,.07,-.12,-.06,-.12,.0,.0,.22,.035,0],
  abzug:()=>aus('a',()=>{const o=umgreife(rund(.0165,.083,.34,{daumen:{vor:.65}})).slice();o[0]=.05;o[1]=.35;o[2]=.12;return o})};
 // ---------- Bewegung ----------
@@ -70,9 +78,9 @@ const mx_=new T.Matrix4(),vx=new T.Vector3(),vy=new T.Vector3(),vz=new T.Vector3
 // Wo zwischen Daumen und Zeigefinger ein Blatt klemmt
 export const klemme=()=>aus('kl',()=>{const o=GRIFF.blatt(),D=lage(4,o.slice(12,16)),Z=lage(0,o.slice(0,3),o[16]),t=D[2].clone().lerp(D[3],.62),z=Z[0].clone().lerp(Z[1],.9);let b=9,f=null;for(let j=0;j<3;j++)for(let k=0;k<=8;k++){const p=Z[j].clone().lerp(Z[j+1],k/8),d=p.distanceTo(t);if(d<b){b=d;f=p}}t.lerp(f||z,.52);return[t.x,t.y,t.z]});
 // Was eine Figur in der Hand hält: Lage in der Hand (c), Handachse (ha) und Achse des Gegenstands (oa), die aufeinander liegen sollen, und Haltung der Finger
-const E3=(x,y,z)=>new T.Vector3(x,y,z);export function griffAn(art,g,o={}){const k=S*g;if(art=='rund'){const R=o.r/k,c=rund(R,R>.026?.086:.083,R>.026?.16:.24);return{h:GRIFF.rund(R),c:handOrt(c.c,g),ha:handAchse(c.u),oa:E3(0,1,0),p:E3(0,o.h,0)}}
- if(art=='henkel'){const R=o.r/k;return{h:GRIFF.henkel(+R.toFixed(4)),c:handOrt([.116,-.001,.0150+R],g),ha:handAchse([.06,1,0]),oa:E3(0,0,1),p:E3(0,0,0)}}
- if(art=='spitz'){const R=o.r/k;return{h:GRIFF.spitz(R),c:handOrt([.132,.0135,.0400],g),ha:handAchse([-.10,1,.05]),oa:E3(0,1,0),fest:1,p:E3(0,o.h,0)}}
+const E3=(x,y,z)=>new T.Vector3(x,y,z);export function griffAn(art,g,o={}){const k=S*g;if(art=='rund'){const R=o.r/k,c=rund(R,R>.026?.086:.083,R>.026?.16:.24);c.c[2]=TIEFE('rund',R);return{h:GRIFF.rund(R),c:handOrt(c.c,g),ha:handAchse(c.u),oa:E3(0,1,0),p:E3(0,o.h,0)}}
+ if(art=='henkel'){const R=o.r/k;return{h:GRIFF.henkel(R),c:handOrt([.116,-.001,.0022+TIEFE('henkel',R)],g),ha:handAchse([.06,1,0]),oa:E3(0,0,1),p:E3(0,0,0)}}
+ if(art=='spitz'){return{h:GRIFF.spitz(),c:handOrt(SPITZ.c,g),ha:handAchse([-.10,1,.05]),oa:E3(-1,0,0),fest:1,p:E3(0,.0126,0)}}
  if(art=='blatt')return{h:GRIFF.blatt(),c:handOrt(klemme(),g),ha:handAchse([-.05,.08,1]),oa:E3(0,1,0),fest:1,p:E3(o.b1,o.d||.004,o.b0)};
- if(art=='telefon')return{h:[-.10,-.16,-.10,-.06,-.12,-.08,.00,-.06,-.04,.08,.04,.02,.06,.18,.22,.62,.0,0],c:handOrt([.104,.002,.0128+.0052/k],g),ha:handAchse([0,0,1]),oa:E3(0,0,1),fest:1,p:E3(.004,-.018,0)};
+ if(art=='telefon'){const q=TELG(g);return{h:q.h,c:handOrt(q.c,g),ha:handAchse([0,0,1]),oa:E3(0,0,1),fest:1,p:E3(0,0,0)}}
  return{h:GRIFF.schale(),c:handOrt([.092,0,.0172],g),ha:handAchse([-.05,0,1]),oa:E3(0,1,0),fest:1,p:E3(0,o.h||0,0)}}
