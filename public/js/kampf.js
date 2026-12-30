@@ -21,7 +21,7 @@ export async function kampf(o){
  const f0=o.gegner.map(g=>{const l=Math.max(1,g.l??(S.stufe<1&&o.wild?1+rnd(3):4+S.stufe*3+(o.wild?rnd(3)-1:0))),m={...g,l,au:8,b:0};m.max=Math.round(WESEN[g.a].hp*(1+l*.045)*(g.hpf||(o.wild?1:.8)));m.hp=Math.round(m.max*(g.hp??1));return m});
  const fit=()=>S.team.filter(m=>m.hp>0);for(const m of S.team){m.au=8;delete m.sch;delete m.fes}
  B={o,hinten:0,tr:WESEN[f0[0].a].tr,um:0,f:f0[0],m:fit()[0]||null,frei:0,ruhe:o.ruhe??(o.wild?10:0),abs:null,kannte:false,rede:0,runde:0};const ergeb={gefallen:[],res:null,f:null};
- if(!B.m&&!o.wild){if(!o.boss){await text('Du hast kein Tier, das noch stehen kann. '+(o.name||'Dein Gegenüber')+' sieht es auch.');return{res:'verloren',gefallen:[]}}}
+ if(!B.m&&!o.wild){if(!o.boss){await text((S.team.length?'Du hast kein Tier, das noch stehen kann. ':'Du bist ohne Tier hier. ')+(o.name||'Dein Gegenüber')+' sieht es auch.');return{res:'verloren',gefallen:[]}}}
  TON.fx('naht');await BÜHNE.an(o,B);$('kampf').hidden=false;zeig();
  const dich=()=>o.weib||WESEN[B.f.a].n,FÜ=t=>fw(B.f.a,t,o.weib);
  if(o.auftakt)await sch(o.auftakt);else await sch(o.wild?`${dich()}. ${FÜ(pick(['Er hat dich gesehen.','Ihr steht euch gegenüber.','Keiner bewegt sich zuerst.']))}`:`${o.name} schickt ${mitN(B.f,B.f.n||WESEN[B.f.a].n)} vor.`);

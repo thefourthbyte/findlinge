@@ -54,7 +54,7 @@ export const stimmung=(a,tr=WESEN[a].tr)=>{const n=WESEN[a].n;return(/^(Das |Let
 export const GEMÜT={angst:['ängstlich','Abstand halten'],hunger:['hungrig','Füttern'],revier:['verteidigt sein Revier','Standhalten'],schmerz:['hat Schmerzen','Behandeln']};
 export const NAMEN='Bolle Kalle Oskar Paul Marko Gustav Bruno Emil Otto Fritz Willi Měto Hanzo Egon Kurt Erwin Rudi Hugo Alwin Bodo Ewald Ludwig Knut Theo Juro Handrij Schorsch Zwieback Murmel Knäcke Fips'.split(' ');
 export const DINGE={
- futter:['Futter','Beruhigt hungrige Tiere. Im Kampf füttern.',6],verband:['Verband','Heilt ein Tier um die Hälfte.',14],notfall:['Notfallset','Rettet ein zusammengebrochenes Tier nach dem Kampf.',38],
+ futter:['Futter','Gibt einem Tier etwas Gesundheit zurück. Beruhigt im Kampf hungrige Tiere.',6],verband:['Verband','Heilt ein Tier um die Hälfte, auch im Kampf.',14],notfall:['Notfallset','Rettet ein zusammengebrochenes Tier nach dem Kampf.',38],
  impfstoff:['Impfstoff','Eine Dosis. Knapp und umstritten.',45],mittel:['Fiebermittel','Senkt dein Fieber oder das eines Tieres.',22],kaffee:['Kaffee','Gibt dir etwas Kraft.',3],maske:['Maske','Schützt dich beim Behandeln vor dem Fieber.',12],
  zange:['Bolzenschneider','Für Schlösser, die dich nichts angehen.'],ausweis:['Dienstausweis','Öffnet Türen des Kreises.'],foto:['Kinderfoto','Juna, sechs, mit Zahnlücke.'],kiste:['Frachtbrief 0417','Camp Tessa, 17. April 2018. Deine Unterschrift.'],
 };

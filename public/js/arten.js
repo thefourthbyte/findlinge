@@ -145,6 +145,7 @@ aue:'moosreh storchenbein fliessotter nebelunk eisvogel biberschulze heumännel 
 kohlebahn:'brikettel abraummull trafomotte schornsteinfegerin schlotkrähe kohlekind flözmolch russling kellerassel stapelratte drahtmarder kabeltrommler rußfalter zechenziege schaltschrankgeist hammerhund glühmade',
 luch:'moorleuchte moorunke nebelunk nebelkuh schilfschrat fließnatter torfhund mückenprinz irrlicht bludnik nebelkranich libellar nebelwolf birkhirsch moosreh erlenkönigin klagehuhn mondfalter',
 kante:'findel kippenkröte abraumwolf baggerdachs baggerkrabbe quarzlork zechenziege glühmade lutk staubrind milanode sonnenechse schlammgreis friedhofskatze mammutkalb gewitterkrähe',
+bahnhof:'bahnhofsrabe stapelratte antennenstar regentaube drahtmarder tonnenbär laternenkauz aktenmotte ampelmaus kabeltrommler',
 sandkrug:'leitplankenigel zapfhahn milanode autobahnfalke reifenschlange tonnenbär stapelratte rotorkitz drahtmarder ampelmaus heidelerche kornmuhme sturmsau bockgeist trabihund mülleimerdrache regenwurmkönig',
 ring:'panzerassel kettenhund minenspürratte stahligel drohnwesp funkfledermaus baggerdachs quarzlork harzigel windhund drahthund staubrind schonungsfuchs findel hünling gewitterkrähe',
 neisse:'grenzgänger nebelunk hechtgeist nebelkranich eisvogel gullyotter funkfledermaus suchscheinwerfer teerkormoran regentaube klettenhase drahtmarder schilfschrat fliessotter briefkastenmeise storchenbein'};

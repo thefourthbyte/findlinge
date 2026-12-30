@@ -66,6 +66,7 @@ export function figurenL(o){const s=S.st,p=S.ph,L=[],F=(id,l,x,z,r,x2={})=>L.pus
  if(o=='landtag'&&s==10){const sag='Jemand auf den Zuschauerplätzen hält den Finger vor die Lippen. Es geht gleich los.';[['x4','gast1',4.44,7.64],['x5','gast2',2.76,9.04],['x6','gast3',11.56,7.64],['x7','boehme',13.24,9.04]].forEach(([i,l,x,z])=>F(i,l,x,z,3.14,{...still,sag}))}
  if(o=='goernitz'){if(p<3)F('go1','giovanni',...PLATZ.go1,0,{lauf:.6});F('go2','wojcik',...PLATZ.go2,1,{lauf:1});if(p<2)F('go3','jasmin',...PLATZ.go3,2,{lauf:1})}
  if(o=='kaltenbruck'){if(p<2)F('kb1','kubitz',...PLATZ.kb1,-.6,{lauf:.6});F('kb2','karsten',...PLATZ.kb2,.4,{lauf:1})}
+ if(o=='bahnhof'){if(p<3&&s<10)F('bf2','jentsch',19.0,10.42,0,still);if(p<3)F('x8','reisende',46.95,10.37,0,{...still,sag:'Sie hat ein Buch auf dem Schoß und liest es rückwärts. Anders wäre sie schon durch.'});if(s>=4)F('x9','soldat',28.4,24.7,0,{lauf:0,sag:'Er zählt die Wagen. Es sind jedes Mal vier, und jedes Mal wirkt er erleichtert.'})}
  if(o=='hochwald'&&p<3)F('hw1','mihai',...PLATZ.hw1,1,{lauf:1});
  if(o=='sued'&&s!=3)F('sd1','samira',...PLATZ.sd1,2,{lauf:1});
  return L}
@@ -77,6 +78,9 @@ Object.assign(LEUTE,{
  hanschke:{jacke:'mantel',hosen:'stoff',hose:'#4a4440',schuhe:'halb',frau:1,w:.9,taille:.168,s:.86,saum:.5,mantel:'#6a3a44',hemd:'#ece4d4',guertel:'#4e2a32',haut:'#d2ac96',haar:'#e4e0d8',fr:'dutt',brille:1,schal:'#c9b88a'},
  nowotnik:{fernglas:[[.079,1.29],[.079,1.38],[.083,1.45,.088],[.089,1.505,.035],[.084,1.525,-.035],[.052,1.515,-.088],[0,1.508,-.108]],jacke:'parka',hosen:'stoff',hose:'#4a4a3c',schuhe:'wander',pulli:1,schnitt:0,bartl:.8,w:.96,taille:.178,s:.97,saum:.7,mantel:'#5a6248',hemd:'#8a8a78',guertel:0,haut:'#c0927a',haar:'#d4d0c8',bart:'#d8d4cc',muetze:'#4a5038'},
  elli:{jacke:'strick',hosen:'stoff',hose:'#33383f',schuhe:'halb',frau:1,w:1.08,taille:.204,s:.95,saum:.76,mantel:'#c05a3a',hemd:'#f0e8d8',guertel:0,schürze:'#e4dcc8',haut:'#d0a088',haar:'#c9a060',fr:'dutt'},
+ marlies:{jacke:'strick',hosen:'jeans',hose:'#2f3440',schuhe:'halb',frau:1,w:1.0,taille:.188,s:.95,saum:.76,mantel:'#3f5f6a',hemd:'#e8dcc8',guertel:0,schürze:'#a8342a',haut:'#c89a80',haar:'#8a2f24',fr:'dutt',schal:'#d8c48a'},
+ jentsch:{jacke:'mantel',hosen:'stoff',hose:'#3a3c44',schuhe:'halb',schnitt:0,bartl:.7,w:.96,taille:.182,s:.96,saum:.56,mantel:'#3c4654',hemd:'#d8d4c8',krawatte:'#6a2a2a',haut:'#caa08c',haar:'#d0ccc4',bart:'#d0ccc4',muetze:'#2a3240',brille:1},
+ reisende:{jacke:'mantel',hosen:'jeans',hose:'#2c3850',schuhe:'wander',pulli:1,frau:1,w:.92,taille:.158,s:.96,saum:.6,mantel:'#8a5a3a',hemd:'#c9c4b0',guertel:0,haut:'#b98a6c',haar:'#2a1c16',fr:'bob',schal:'#5a7a72'},
  fine:{jacke:'regen',hosen:'arbeit',hose:'#4a5240',schuhe:'gummi',schuh:'#5a3a2a',pulli:1,frau:1,w:.9,taille:.152,s:.97,saum:.7,mantel:'#c9a03a',hemd:'#5a6a7a',guertel:0,haut:'#cb9c80',haar:'#8a4a2a',fr:'zopf',muetze:'#3f5a5a'},
  quast:{jacke:'mantel',hosen:'stoff',hose:'#5a5444',schuhe:'wander',schnitt:0,bartl:.5,w:.92,taille:.166,s:.98,saum:.6,mantel:'#8a7a5a',hemd:'#dcd8c8',krawatte:'#5a3a2a',haut:'#caa08a',haar:'#dcd8d0',bart:'#dcd8d0',fr:'kranz',brille:1},
  kunze:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',pulli:0,schnitt:0,bartl:.9,w:1.16,taille:.214,saum:.84,mantel:'#454b38',hose:'#454b38',zu:1,schürze:'#d8d4c8',haut:'#c88c72',haar:'#5a4030',bart:'#6a4a36',muetze:'#3f4534'},

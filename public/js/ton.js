@@ -37,6 +37,7 @@ const ST={ // g Grundton, t Tempo, s Skala, stil im gemischten Modus, bes = fest
  luch:{g:34,t:46,s:PHR,stil:'nord',d:.6,A:{m:['psalter','floete'],t:['glas'],f:['tremolo','orgel'],r:0},B:{m:['cello'],t:['harfe'],f:['orgel','bratschen'],r:'leise'},hall:1.4},
  kante:{g:36,t:44,s:MOLL,stil:'orch',d:.6,A:{m:['horn','cello'],t:['klavier'],f:['cello','bratschen'],r:0},B:{m:['violine'],t:['glas'],f:['geigen','tremolo'],r:'pauken'},hall:1.5},
  sandkrug:{g:45,t:68,s:DOR,stil:'nord',d:.75,A:{m:['mundharmonika','klavier'],t:['pizz'],f:['bratschen'],b:['pizz'],r:'hand'},B:{m:['klarinette'],t:['klavier'],f:['tremolo'],r:'puls'}},
+ bahnhof:{g:43,t:64,s:DOR,stil:'nord',d:.7,A:{m:['klarinette','cello'],t:['pizz','klavier'],f:['bratschen'],b:['pizz'],r:'puls'},B:{m:['violine','klavier'],t:['harfe'],f:['cello','tremolo'],r:0}},
  ring:{g:36,t:88,s:PHR,stil:'puls',d:.75,A:{m:['horn'],t:['klavier'],f:['tremolo'],r:'pauken'},B:{m:['cello'],t:['pizz'],f:['bratschen','cello'],r:'puls'}},
  neisse:{g:41,t:60,s:DOR,stil:'nord',d:.7,A:{m:['violine','klarinette'],t:['harfe'],f:['cello'],b:['bass'],r:0},B:{m:['mundharmonika','klavier'],t:['glas','pizz'],f:['tremolo','bratschen'],r:'leise'}},
  dresden:{g:40,t:64,s:MOLL,stil:'orch',A:{m:['geigen','horn'],t:['harfe'],f:['geigen','bratschen','cello'],r:'pauken'},B:{m:['klavier'],t:['klarinette'],f:['cello'],r:0}},
@@ -59,7 +60,7 @@ const LEIT={
  sage:{a:[[4,.75],[5,.25],[4,1],[2,1],[0,1],[1,.75],[2,.25],[1,1],[-1,2]],b:[[4,.75],[5,.25],[7,1],[6,1],[4,1],[2,1],[1,1],[0,2]],h:[0,3,6,0]},
  mira:{a:[[0,1],[4,2],[3,1],[2,1.5],[1,.5],[2,2]],b:[[0,1],[5,2],[4,1],[2,1],[1,1],[0,2]],h:[0,5,2,4]},
  tessa:{a:[[7,3],[6,1],[4,3],[3,1]],b:[[2,3],[1,1],[0,4]],h:[0,5,1,4]}};
-const LORT={titel:'findling',kaltenbruck:'findling',heim:'mira',praxis:'mira',nahe:'mira',gasthof:'sage',hochwald:'sage',insel:'sage',goernitz:'amt',amt:'amt',rathaus:'amt',landtag:'amt',dresden:'amt',kraftwerk:'neuwerk',werk:'neuwerk',sohle3:'tessa',restloch:'findling',altlieske:'juna',sued:'juna',heide:'falk',uebung:'tessa',bruecke:'tessa',landstrasse:'falk',teiche:'findling',forst:'falk',kippe:'findling',aue:'sage',kohlebahn:'neuwerk',luch:'sage',kante:'juna',sandkrug:'falk',ring:'tessa',neisse:'mira',boss:'findling',mensch:'falk',kampf:'findling'};
+const LORT={titel:'findling',kaltenbruck:'findling',heim:'mira',praxis:'mira',nahe:'mira',gasthof:'sage',hochwald:'sage',insel:'sage',goernitz:'amt',amt:'amt',rathaus:'amt',landtag:'amt',dresden:'amt',kraftwerk:'neuwerk',werk:'neuwerk',sohle3:'tessa',restloch:'findling',altlieske:'juna',sued:'juna',heide:'falk',uebung:'tessa',bruecke:'tessa',landstrasse:'falk',teiche:'findling',forst:'falk',kippe:'findling',aue:'sage',kohlebahn:'neuwerk',luch:'sage',kante:'juna',sandkrug:'falk',bahnhof:'juna',ring:'tessa',neisse:'mira',boss:'findling',mensch:'falk',kampf:'findling'};
 const LPERS={falk:'falk',juna:'juna',robin:'juna',mira:'mira',voss:'amt',krahl:'amt',reiss:'neuwerk',forscher:'neuwerk',thaden:'neuwerk',edda:'sage',toni:'sage',noack:'sage',poeschel:'sage',fischer:'sage',lorenz:'sage',demir:'tessa',gabi:'sage'};
 // ---------- Szenen: legen sich für eine Weile über die Musik des Ortes ----------
 // i Anfangsspannung, z Zielspannung, dauer in Sekunden, fx erster Akzent

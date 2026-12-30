@@ -1,6 +1,6 @@
 // Unterwegs: Leute, Aufträge und kleine Begegnungen an den Straßen zwischen den Orten. Alles freiwillig
 import {S,rel,halt,frak,lage,seuche,gib,alle,akte,neuesTier} from './stand.js';import {meld,AUTO} from './oberflaeche.js';import {TON} from './ton.js';import {WESEN} from './daten.js';
-import {SP,N,D,W,spiel,geld,heute,merk,folge} from './regie.js';import {P,TURM,turmBlick} from './netz.js';import {NEBEN,stand as st,setz} from './neben.js';import {helfer,mit,froh} from './neben2.js';import {tankstelle,raeucherei,speisewagen,feldkueche} from './laeden.js';
+import {SP,N,D,W,spiel,geld,heute,merk,folge} from './regie.js';import {P,TURM,turmBlick} from './netz.js';import {NEBEN,stand as st,setz} from './neben.js';import {helfer,mit,froh} from './neben2.js';import {tankstelle,raeucherei,speisewagen,bahnimbiss,feldkueche} from './laeden.js';
 Object.assign(NEBEN,{
  karpfen:{n:'Vierhundert Kilo',z:['','An den Kaltenbrucker Teichen fehlen vierhundert Kilo Karpfen. Am Ablauf nachsehen, unten am Damm.','Jemand hat am Teich eine Quittung der Tankstelle in Sandkrug verloren. Dort nachfragen.','Herrn Kretschmar an den Teichen zur Rede stellen.']},
  kueche:{n:'Einmal Küche und zurück',z:['','Frau Hanschke wartet in Sandkrug an der alten Haltestelle. Sie will dorthin, wo Klein Dubrau war. Dafür muss dein Dienstwagen in Sandkrug stehen.']},
@@ -104,6 +104,7 @@ const spur=(id,x,z,tun,t='Untersuchen',q={})=>({id,l:null,x,z,r:0,tun,ding:1,t,s
 export function figurenN3(o){const s=S.st,p=S.ph,L=[],n=st,F=(id,l,x,z,r,tun,q={})=>L.push({id,l,x,z,r,tun,...q});if(s<1)return L;
  if(o=='teiche'){const w=n('karpfen')<99&&s>=2;F('kretsch','kretsch',...(w?[13.2,24.6,2.6]:[53.4,15.2,.3]),s<2?raeucherei:kretschmar,{lauf:0});if(n('karpfen')==1)L.push(spur('moench',22.8,26.9,moench,'Am Ablauf nachsehen'))}
  if(o=='sandkrug'){F('dani','dani',38.6,14.4,.2,dani,{lauf:0});if(s>=5&&s!=8&&n('kueche')!=99)F('hanschke','hanschke',16.2,20.4,.9,hanschke,{lauf:0})}
+ if(o=='bahnhof')F('marlies','marlies',5.5,9.72,0,bahnimbiss,{lauf:0,rad:.7,drin:1,t:'Bestellen'});
  if(o=='forst')F('nowotnik','nowotnik',22.3,16.9,.5,nowotnik,{lauf:0});
  if(o=='luch'&&n('rauch')==1&&p==3)L.push(spur('licht',21.5,16.2,luchLicht,'Dem Licht nachgehen',{farbe:'#7ab8ff'}),{id:'licht2',l:null,x:18.6,z:15.2,r:0,tun:luchLicht,ding:1,t:'Dem Licht nachgehen',spur:1,farbe:'#7ab8ff'});
  if(o=='kohlebahn'){F('elli','elli',44,19.9,.2,elli,{lauf:0});if(n('nachtzug')==1&&p==3)L.push(spur('wagen88',21.4,15.8,wagen88,'Am Gleis warten'))}

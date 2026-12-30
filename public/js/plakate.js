@@ -22,7 +22,7 @@ dresden:()=>[
  {t:'Öffentliche Anhörung',u:'Ausschuss für Umwelt und Inneres',z:['Tagesordnung: Findlinge im Lausitzer Revier.','Eintritt frei. Taschenkontrolle. Keine Tiere.'],b:'#e4e0d2',f:'#22282e',a:'#7a2a2c',m:'haus'},
  {t:'Der Freischütz',u:'Semperoper, alle Vorstellungen ausverkauft',z:['Die Wolfsschlucht wird aus gegebenem Anlass leiser gespielt.'],b:'#23382c',f:'#efe6cc',a:'#c8a04a',m:'note'},
  {t:'Dresden hilft der Lausitz',u:'Spendenkonto im Rathaus',z:['Decken, Lampen, Batterien.','Bitte keine Kuscheltiere mehr.'],b:'#c8584a',f:'#fbf2e0',a:'#f0d080',m:'herz'},
- {t:'Wärme aus der Tiefe',u:'Neuwerk AG. Sachsen heizt mit uns.',z:['Ein Unternehmen mit Bodenhaftung.'],b:'#1c2426',f:'#e8efe8',a:'#e8a43a',m:'turm',k:'Lügner'},
+ {t:'Wärme aus der Tiefe',u:'Neuwerk AG. Die Lausitz heizt mit uns.',z:['Ein Unternehmen mit Bodenhaftung.'],b:'#1c2426',f:'#e8efe8',a:'#e8a43a',m:'turm',k:'Lügner'},
  {t:'Tag der offenen Elbe',u:'Fällt aus',z:['Grund: Wasserstand, Weltlage, Personal.'],b:'#8ab0b8',f:'#1c2a30',a:'#f4f0e0',m:'welle'}]};
 export const plakate=o=>(LISTE[o]||LISTE.goernitz)();
 const FS='"Barlow Condensed",sans-serif';

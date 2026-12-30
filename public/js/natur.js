@@ -1,6 +1,6 @@
 // Oberflächen und Pflanzen: Putz, Holz, Rinde, Pflaster, Asphalt, Gras, Nadeln und Zweige. Alles gerechnet, keine Bilddateien
 import {T,M,C,R,rr,hh,ns,saat,clamp,paint as P,loft,pickS,mergeGeometries} from './kern.js';
-export const WIND={zt:{value:0},ws:{value:1},nass:{value:0},frost:{value:0},hf:{value:C('#aab')}};
+export const WIND={zt:{value:0},ws:{value:1},nass:{value:0},frost:{value:0},dk:{value:[0,1,2].map(()=>new T.Vector4(0,0,-99,-99))},dh:{value:[-99,-99,-99]},hf:{value:C('#aab')}};
 const RAUSCH=`
 float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -19,15 +19,15 @@ else if(st>2.5){float a=atan(q.x,q.z);float r=n3(vec3(a*7.+n3(q*3.)*1.6,q.y*2.3,
 else if(st>1.5){float l=dot(q,vFa.xyz);vec3 u=q-vFa.xyz*l;float w=n3(vec3(l*1.3)+u*5.)*.5,f=n3(u*44.+vec3(l*2.2)+w*3.),g=n3(u*110.+vec3(l*7.));float r=smoothstep(.25,.75,f);diffuseColor.rgb*=.7+.42*r+.14*(g-.5);diffuseColor.rgb*=.9+.2*n3(q*.9);hB=r*.006;}
 else if(st>.5){float fw=length(fwidth(q));float a=n3(q*3.1),b=n3(q*13.);vec2 w2=abs(vFa.xyz.y)>.9?q.xz:(abs(normalize(cross(dFdx(q),dFdy(q))).x)>.6?q.zy:q.xy);float wb=sin(w2.x*900.)*sin(w2.y*900.);diffuseColor.rgb*=.88+.16*a+.1*(b-.5)+.12*wb*clamp(1.-fw/.0016,0.,1.)+.1*(n3(q*150.)-.5)*clamp(1.-fw/.006,0.,1.);hB=(a*.012+b*.004);}
 else{float g=n3(q*2.6),k=n3(q*30.);diffuseColor.rgb*=.9+.14*g+.1*(k-.5);hB=k*.0035;}
-if(frost>.01){vec3 fn=normalize(cross(dFdx(q),dFdy(q)));float fein=n3(q*9.)*.4+n3(q*41.)*.35+n3(q*1.4)*.35;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.78,.82),frost*(smoothstep(.22,.8,fn.y)*(.3+.5*smoothstep(.28,.72,fein))+.16*smoothstep(.5,.85,fein)));}
+if(frost>.01){vec3 fn=normalize(cross(dFdx(q),dFdy(q)));float fein=n3(q*9.)*.4+n3(q*41.)*.35+n3(q*1.4)*.35;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.78,.82),frost*offen(q)*(smoothstep(.22,.8,fn.y)*(.3+.5*smoothstep(.28,.72,fein))+.16*smoothstep(.5,.85,fein)));}
 `;
-const BV_='attribute vec4 fa;varying vec4 vFa;varying vec3 vP;\n',BF_='varying vec4 vFa;varying vec3 vP;uniform float frost,nass;\n';
+const BV_='attribute vec4 fa;varying vec4 vFa;varying vec3 vP;\n',DACH_='uniform vec4 dk[3];uniform float dh[3];float offen(vec3 p){float o=1.;for(int i=0;i<3;i++){vec2 d=abs(p.xz-dk[i].xy)-dk[i].zw;float m=max(d.x,d.y);if(m<1.&&p.y<dh[i])o*=smoothstep(-.45,.30,m+(n2(p.xz*2.1)-.5)*.7);}return o;}\n',BF_='varying vec4 vFa;varying vec3 vP;uniform float frost,nass;\n'+DACH_;
 ein(M.welt,'welt2',BV_,'vFa=fa;vP=position;',BF_,BAU);ein(M.weltn,'weltn2',BV_,'vFa=fa;vP=position;',BF_,'vec3 q=vP;diffuseColor.rgb*=.93+.12*n3(q*2.);hB=0.;');
 M.stein=M.welt.clone();M.stein.flatShading=false;M.stein.onBeforeCompile=M.welt.onBeforeCompile;M.stein.customProgramCacheKey=()=>'stein2';M.lack=M.weltn.clone();M.lack.flatShading=false;M.lack.roughness=.28;M.lack.metalness=.12;M.lack.onBeforeCompile=M.weltn.onBeforeCompile;M.lack.customProgramCacheKey=()=>'lack2';
 M.baum=M.welt.clone();M.baum.flatShading=false;M.baum.onBeforeCompile=M.welt.onBeforeCompile;{const f=M.welt.onBeforeCompile;M.baum.onBeforeCompile=(a,b)=>{f(a,b);a.fragmentShader=a.fragmentShader.replaceAll('pd*.6','pd*.88').replaceAll('pd*.42','pd*.66')}}M.baum.customProgramCacheKey=()=>'baum2';M.baum.roughness=.95;
 // ---- Boden: gw = Anteile Erde/Sand, Pflaster, Asphalt, Ufer; Rest Bewuchs ----
 M.boden=new T.MeshStandardMaterial({vertexColors:true,roughness:.96});
-ein(M.boden,'boden2','attribute vec4 gw;varying vec4 vG;varying vec3 vP;\n','vG=gw;vP=position;','varying vec4 vG;varying vec3 vP;uniform float frost,nass;uniform vec3 hf;float rk;\n',`
+ein(M.boden,'boden2','attribute vec4 gw;varying vec4 vG;varying vec3 vP;\n','vG=gw;vP=position;','varying vec4 vG;varying vec3 vP;uniform float frost,nass;uniform vec3 hf;float rk;\n'+DACH_,`
 vec2 p=vP.xz;float a1=n2(p*.55),a2=n2(p*2.3+5.),a3=n2(p*9.),a4=n2(p*31.);vec3 B=diffuseColor.rgb;
 float e=clamp(vG.x+(a2-.5)*.5+(a3-.5)*.35,0.,1.),pf=clamp(vG.y+(a3-.5)*.3,0.,1.),as=clamp(vG.z+(a3-.5)*.22,0.,1.);e=smoothstep(.36,.62,e);pf=smoothstep(.4,.6,pf);as=smoothstep(.44,.56,as);
 // Bewuchs: Büschel, trockene Halme, Laub
@@ -42,8 +42,8 @@ hB=bl*.02+a2*.03;rk=.97;vec3 F=G;
 {float k=h2(floor(p*70.)),z=n2(p*.4+20.);vec3 A=B*(.84+.22*a1+(k-.5)*.22*nah);vec2 w=p+vec2(a2,n2(p*2.3+15.))*.7;float r=abs(n2(w*.8)-.5);float ri=(1.-smoothstep(.0,.012,r))*smoothstep(.45,.6,z);A*=1.-.6*ri*nah;A*=.94+.12*smoothstep(.4,.6,n2(p*.33+40.));F=mix(F,A,as);hB=mix(hB,k*.004-ri*.012,as);rk=mix(rk,.86,as);}
 // Ufer: dunkler, feuchter Schlamm
 {float u=smoothstep(.2,.7,vG.w+(a3-.5)*.4);F=mix(F,vec3(.07,.058,.042)*(.8+.5*a3),u*.88);rk=mix(rk,.5,u);}
-float pz=smoothstep(.61,.645,a1*.72+a2*.24+a3*.04)*smoothstep(.5,.9,nass)*(.35+.65*max(as,pf));F*=1.-.32*nass;{float fr=1.-max(0.,dot(normalize(vViewPosition),normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)));vec3 sp=hf*(.5+.35*n2(p*1.3+vec2(0.,3.)));F=mix(F,sp,pz*(.28+.6*fr*fr));}rk=mix(rk,rk*.62,nass);rk=mix(rk,.08,pz);hB*=1.-pz;
-F=mix(F,vec3(.74,.8,.83),frost*smoothstep(.3,.75,a2*.6+bl*.5)*(1.-.5*as));diffuseColor.rgb=F;`);
+float pz=smoothstep(.61,.645,a1*.72+a2*.24+a3*.04)*smoothstep(.5,.9,nass)*(.35+.65*max(as,pf));float of_=offen(vP),na=nass*of_;pz*=smoothstep(.5,1.,of_);F*=1.-.32*na;{float fr=1.-max(0.,dot(normalize(vViewPosition),normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)));vec3 sp=hf*(.5+.35*n2(p*1.3+vec2(0.,3.)));F=mix(F,sp,pz*(.28+.6*fr*fr));}rk=mix(rk,rk*.62,na);rk=mix(rk,.08,pz);hB*=1.-pz;
+F=mix(F,vec3(.74,.8,.83),frost*of_*smoothstep(.3,.75,a2*.6+bl*.5)*(1.-.5*as));diffuseColor.rgb=F;`);
 {const f=M.boden.onBeforeCompile;M.boden.onBeforeCompile=(s,r)=>{f(s,r);s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=rk;')}}
 export function boden(g,ort,d,frost){const p=g.attributes.position,n=p.count,co=new Float32Array(n*3),gw=new Float32Array(n*4),c=new T.Color(),b=d.boden||'gras',F={gras:['#656c42','#85784a','#50593a'],wald:['#6e5a38','#5b6338','#7d6340'],moor:['#5d6338','#475231','#736640'],sand:['#a8946a','#947f5a','#8e8a5c'],asche:['#5c5a58','#4a4847','#66605a'],beton:['#74777a','#7d7f7e','#696b6c'],pflaster:['#9a9284','#8c8578','#a0937f']}[b],W={weg:['#a08860',0],feld:['#6f5a3c',0],sand:['#a8946a',0],gleis:['#6a625a',0],platz:['#a39b8c',1],strasse:['#64686a',2]};const A=[];
  for(let i=0;i<n;i++){const x=p.getX(i),z=p.getZ(i),a=ort.art(x,z),u=ns(x*.35,z*.35),v=ns(x*.9+4,z*.9);if(W[a]){c.set(W[a][0]);gw[i*4+W[a][1]]=1}else{c.set(F[0]).lerp(new T.Color(u>.5?F[1]:F[2]),Math.min(1,Math.abs(u-.5)*2.6));if(b=='sand'||b=='asche')gw[i*4]=1;if(b=='pflaster')gw[i*4+1]=1;if(b=='beton')gw[i*4+2]=1}c.multiplyScalar(.93+.14*v);if(ort.wl.length){const w=ort.wd(x,z);gw[i*4+3]=clamp(1-(w-.05)/.8,0,1)}c.toArray(co,i*3)}

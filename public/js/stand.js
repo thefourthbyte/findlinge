@@ -13,6 +13,12 @@ export const maxHp=(m,l=stufe(m))=>Math.round(WESEN[m.a].hp*(1+l*.045)*(1-(m.w||
 export const neuesTier=(a,o={})=>{const m={id:Math.random().toString(36).slice(2,9),a,n:o.n||freierName(),v:o.v??30,w:o.w||0,k:o.k||0,b:o.b||0,seit:S?.tag||0};m.hp=Math.round(maxHp(m)*(o.hp??1));return m};
 export const freierName=()=>{const da=new Set([...(S?.team||[]),...(S?.stall||[]),...(S?.tot||[])].map(m=>m.n));return pick(NAMEN.filter(n=>!da.has(n)))||'Namenlos'};
 export const alle=()=>[...S.team,...S.stall];
+// Pflege: Futter bringt ein Fünftel, ein Verband die Hälfte, der Stall mit jeder Tageszeit drei Zehntel, eine Nacht fast alles
+export const HEIL={futter:.2,verband:.5,stall:.3,liegen:.2},zeitpunkt=()=>S.tag*4+S.ph,heile=(m,a)=>{const v=m.hp;m.hp=Math.min(maxHp(m),m.hp+Math.round(maxHp(m)*a));return m.hp-v},plus=(m,a)=>Math.min(maxHp(m)-m.hp,Math.round(maxHp(m)*a)),nachts=()=>S.mahn>1?.4:.8;
+export const stallruhe=()=>{const n=zeitpunkt();for(const m of S.stall){const d=n-(m.rz??n);if(d>0)heile(m,HEIL.stall*d);m.rz=n}for(const m of S.team)delete m.rz};
+export const nachtruhe=()=>{for(const m of alle()){heile(m,nachts());if(m.w&&S.tag%2==0){m.w--;m.hp=Math.min(maxHp(m),m.hp+4)}m.v=Math.min(100,m.v+1)}stallruhe()};
+// Wo es Verbände gibt, soweit der Ort schon bekannt ist
+export const woVerband=()=>{const L=['in der Praxis',...[['goernitz','in Görnitz'],['sued','in Neustadt-Süd'],['sandkrug','in Sandkrug']].filter(q=>S.sicht?.[q[0]]).map(q=>q[1])].slice(0,3);return L.length>1?L.slice(0,-1).join(', ')+' oder '+L[L.length-1]:L[0]};
 export const hat=(k,n=1)=>(S.inv[k]||0)>=n,gib=(k,n=1)=>{S.inv[k]=Math.max(0,(S.inv[k]||0)+n);if(!S.inv[k])delete S.inv[k]};
 export const rel=(k,n)=>{if(n>=5&&['mira','edda','toni','robin','juna','falk','noack'].includes(k))TON.szene('nähe');S.rel[k]=clamp((S.rel[k]||0)+n,0,100);S.kon[k]=S.tag},frak=(k,n)=>{S.frak[k]=clamp(S.frak[k]+n,-50,100)};
 export const lage=n=>{if(n>=7)TON.szene('krieg');S.lage=clamp(S.lage+n,0,100)},seuche=n=>{S.seuche=clamp(S.seuche+n,0,100)},halt=n=>{S.halt=clamp(S.halt+n,0,100)};
