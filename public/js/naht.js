@@ -133,7 +133,7 @@ const kurve=(m,P,r=.00046)=>{const g=rohr(P,r,46,6);m.geometry.dispose();m.geome
 const _q=new T.Quaternion(),_m=new T.Matrix4();
 function werkzeug(o,P,A,seite){const y=A.clone().negate().normalize(),x=seite.clone().addScaledVector(y,-seite.dot(y)).normalize();_m.makeBasis(x,y,V().crossVectors(x,y));o.quaternion.setFromRotationMatrix(_m);o.position.copy(P)}
 export const NAHT={an:0,
- start(o={}){try{if(!W)baue(o)}catch(e){console.error(e);return false}for(const q of W.st)W.S.remove(q);W.st=[];W.i=0;W.f=0;W.z=0;W.weg=0;this.an=1;W.letzt=-1;this.stell(0);return true},
+ start(o={}){try{if(!W)baue(o)}catch(e){console.error(e);return false}for(const q of W.st)W.S.remove(q);W.st=[];W.i=0;W.f=0;W.z=0;W.weg=0;this.an=1;this.nr=(this.nr||0)+1;W.letzt=-1;this.stell(0);return true},
  weg(){this.an=0},
  frei(){if(!W)return;W.env?.dispose?.();W.S.traverse(q=>{q.geometry?.dispose?.()});W=null},
  // Dauer je Stich: die ersten zwei in Ruhe, danach zügig

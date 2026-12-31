@@ -1,6 +1,15 @@
 // Leute, die an den Orten leben, warten, arbeiten oder krank im Bett liegen. Texte stehen in gespraeche.js
 import {LEUTE} from './menschen.js';import {S,rel} from './stand.js';import {N,D,spiel} from './regie.js';import {schnack} from './gespraeche.js';
 Object.assign(LEUTE,{
+ // Besuch in der Sprechstunde
+ spBauer:{jacke:'arbeit',hosen:'cargo',hose:'#3d3a30',schuhe:'stiefel',schnitt:0,bartl:.7,w:1.12,taille:.206,saum:.8,mantel:'#4d5a3c',hemd:'#8a4a36',haut:'#c08a70',haar:'#8c8478',bart:'#8c8478',muetze:'#4a4436'},
+ spMaedchen:{jacke:'daune',hosen:'jeans',hose:'#4a5a78',schuhe:'leinen',schuh:'#d8b04a',pulli:1,frau:1,kind:1,w:.82,taille:.138,s:.72,saum:.8,mantel:'#a8483a',hemd:'#e6d8b8',guertel:0,haut:'#d6ae96',haar:'#b8864a',fr:'zopf'},
+ spSoldat:{jacke:'uniform',hosen:'tarn',schuhe:'stiefel',w:1.0,schnitt:1,saum:.84,mantel:'#454b38',hose:'#454b38',haar:'#6a4c34',haut:'#cba088'},
+ spZuechter:{jacke:'sakko',hosen:'anzug',hose:'#2a2c34',schuhe:'derby',schnitt:1,w:1.0,taille:.182,saum:.82,mantel:'#5a4636',hemd:'#e2ddd0',haut:'#c8987e',haar:'#2c241e',brille:1},
+ spSchaefer:{jacke:'mantel',hosen:'stoff',hose:'#3a362e',schuhe:'wander',schnitt:0,bartl:1.2,w:1.0,taille:.184,saum:.5,mantel:'#4b4a3c',hemd:'#7c7258',haut:'#b9876c',haar:'#a49c90',bart:'#a49c90',muetze:'#38352c'},
+ spJunge:{jacke:'hoodie',hosen:'jeans',hose:'#38445a',schuhe:'lauf',schuh:'#3f7a8a',kind:1,w:.84,taille:.142,s:.74,saum:.82,mantel:'#8a7a3a',hemd:'#d0c8b0',guertel:0,haar:'#6a4326',haut:'#d2a88e'},
+ spFahrer:{jacke:'jeans',hosen:'jeans',hose:'#2e3a4c',schuhe:'wander',schnitt:0,bartl:.9,w:1.12,taille:.214,saum:.82,mantel:'#39424c',hemd:'#8f3c34',haut:'#c4937a',haar:'#4a3526',bart:'#5a3e2a',muetze:'#2f4a63'},
+ spNitschke:{jacke:'strick',hosen:'stoff',hose:'#4a443a',schuhe:'halb',schnitt:1,w:.92,taille:.17,s:.96,saum:.72,mantel:'#6a5f4c',hemd:'#d8d2c2',guertel:0,haut:'#cda58e',haar:'#cfcac0',brille:1,traurig:1},
  // Menschen in der Menge: eigene Gesichter und Kleidung, damit niemand aus der Handlung doppelt herumsteht
  passant1:{jacke:'daune',hosen:'jeans',hose:'#2f3b50',schuhe:'wander',schnitt:0,bartl:.4,w:1.04,taille:.186,saum:.82,mantel:'#2f4a63',hemd:'#8c8778',guertel:0,haut:'#c79a80',haar:'#6a4a32',bart:'#6a4a32'},
  passant2:{jacke:'mantel',hosen:'stoff',hose:'#33302c',schuhe:'halb',schnitt:0,w:1.0,taille:.184,saum:.6,mantel:'#4a4d46',hemd:'#cfc7b4',guertel:0,haut:'#cba08a',haar:'#a7a29a',muetze:'#3b3a36'},

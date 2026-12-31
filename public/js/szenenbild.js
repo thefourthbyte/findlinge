@@ -100,7 +100,21 @@ A('Sein Ärmel ist durchgeblutet',()=>schau('jens',{d:1.9,w:-.35,h:.45}));A('Er 
 A('Im Morgengrauen liegt ihr',()=>{SP.wunde('edda','stirn');const f=fig('edda'),i=H.ich();if(f)for(const[n,x,z,r]of[[0,-1.7,.7,.3],[1,-.6,-1.25,1.1],[2,.75,-1.3,2],[3,2.0,-.55,.6],[4,1.9,.75,1.7],[5,-2.0,-.5,2.6]])leg('schilf'+n,'schilf',[(f.x+i.x)/2+x,(f.z+i.z)/2+z],{r,n});steh('edda',2);steh('ich',2);SP.dreh('edda','ich');SP.dreh('ich','edda');if(f)SP.zeig([f.x,f.z,1.0],{d:1.55,w:f.r+.62,h:.2,halt:0})});
 A('Sie hält still.',()=>{SP.wunde('edda','pflaster');steh('edda',2);steh('ich',2);const f=fig('edda');if(f)SP.zeig([f.x,f.z,1.06],{d:1.3,w:f.r+.5,h:.15,halt:0})});
 A('Du arbeitest. Falk redet',()=>H.hand('besteck'));
-A('Dazu Krallen, Zecken',()=>H.hand('besteck'));
+// ---- Sprechstunde: Wer kommt, steht auch da ----
+{const kommt=(s,l,f)=>A(s,()=>{const q=p(1.45,.35);mann('spr',l,q);f?.(q);SP.ganz('ich','spr')}),arm=(n,s=.6)=>SP.trägt('spr',n,{tier:1,arm:1,s,y:.98,r:0});
+kommt('Ein Bauer bringt einen Abraummull','spBauer',()=>arm('abraummull',.75));
+kommt('Ein Mädchen mit einer Katze','spMaedchen',()=>SP.trägt('spr','brief'));
+kommt('Ein Soldat bringt einen Diensthund','spSoldat',()=>SP.trägt('spr','bündel',{arm:1}));
+kommt('Eine Frau mit Fieber. Sie traut','kranke');
+kommt('Ein Züchter aus Leipzig','spZuechter');
+kommt('Drei Schafe, tot, Fraßspuren','spSchaefer');
+kommt('Ein Junge bringt eine Krähe','spJunge',()=>SP.trägt('spr','karton',{arm:1,r:0,y:.98,s:.55}));
+kommt('Eine Frau trägt eine Wollmütze','passantin2');
+kommt('Ein Fernfahrer trägt seinen Hund','spFahrer',()=>SP.trägt('spr','bündel',{arm:1}));
+kommt('Herr Nitschke möchte seinen Dackel','spNitschke',()=>SP.trägt('spr','foto'));
+kommt('Eine Frau braucht etwas gegen die Angst','passantin3');
+kommt('Ein Kater mit einem Loch im Ohr','passantin4',q=>{SP.trägt('spr','bündel',{arm:1});tier('sprF','findel',H.frei([q[0]+.75,q[1]+1.25]),{laune:'müde'})})}
+A('Das Herz rast, die Lunge ist frei',()=>H.hand('stethoskop'));
 A('Ein Tropfen aus der Ampulle',()=>H.hand('mikroskop'));
 A('Der Rest ist Kochsalzlösung',()=>H.hand('mikroskop'));
 A('Auf dem Objektträger klebt',()=>H.hand('mikroskop'));
@@ -116,7 +130,6 @@ A('Es dauert elf Minuten',()=>{H.heran('wolfn');steh('ich',2);SP.zeig('wolfn',{d
 A('Zwei Stunden Tropf',()=>schau('mira',{d:2}));
 A('Ich habe eine Karte gemacht',()=>{});
 A('In ihrer Jacke sitzt ein Rußling',()=>{SP.trägt('juna','russling',{tier:1,arm:1,s:.72,y:.84,z:.25,r:0});schau('juna',{d:1.7,bleib:1})});
-A('Das Herz rast, die Lunge ist frei',()=>schau('juna',{d:1.5}));
 A('Er bestellt zwei Gläser',()=>{tisch('gl','klapptisch',p(.8,1),[['glas',-.15,0],['glas',.15,.05]],0,'#6a4a34');SP.ganz('ich','toni')});
 A('Er legt den Zimmerschlüssel',()=>{const q=H.auf('gl');if(q){leg('zs','schlüssel',[q[0],q[1]+.15],{y:.76});schau(q,{d:.9})}});
 A('Vierzig Leute, zwei Lager',()=>{const f=H.ich();['buerger','mann1','frau2','alter','mann2'].forEach((l,i)=>mann('kr'+i,l,[f.x-3.2-(i%3)*.9,f.z-1.6-i*.35],1.5));['buergerin','junge','frau1','buergerin2'].forEach((l,i)=>mann('ed'+i,l,[f.x+3+(i%3)*.9,f.z-1.6-i*.35],-1.5));SP.parke('weiß',{art:'lkw',c:'#d6d8d4',x:f.x+1.5,z:f.z-5.4,r:1.57});SP.zeig([f.x,f.z-1.4,1.1],{d:7.4,w:.12,h:2.2})});
